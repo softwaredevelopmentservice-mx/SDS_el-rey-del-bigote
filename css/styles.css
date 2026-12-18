@@ -714,3 +714,5 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 .modo-app .cuenta .lead { font-size: .9375rem; }
 .cuenta-in > * { min-width: 0; }
 .cuenta-form .row2 > * { min-width: 0; } .cuenta-form input { width: 100%; min-width: 0; }
+.cart-recoger { margin: 4px 0 14px; padding: 10px 12px; border-radius: var(--r); background: var(--ink-3); border: 1px solid var(--line); color: var(--mute); font-size: .875rem; }
+.cart-recoger strong { color: var(--white); }

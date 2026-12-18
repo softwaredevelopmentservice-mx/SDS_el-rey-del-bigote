@@ -406,6 +406,11 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarEditor(); });
     // los pedidos nuevos se asoman solos cada minuto mientras el panel está abierto
     setInterval(() => { if (state.cargado && document.visibilityState === "visible" && $("#prodSheet").hidden) cargar(true); }, 60000);
+    // y al volver a la app (por ejemplo, al tocar la notificación de un pedido) o si llega un aviso con el panel abierto
+    document.addEventListener("visibilitychange", () => { if (state.cargado && document.visibilityState === "visible" && $("#prodSheet").hidden) cargar(true); });
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => {
+      if (e.data && e.data.tipo === "push" && e.data.tag === "pedido" && state.cargado) cargar(true);
+    });
   }
 
   $("#pTipo").innerHTML = T.TIPOS.map((t) => `<option value="${t}">${NOMBRES_PROMO[t]}</option>`).join("");

@@ -328,14 +328,14 @@
     const msg = (sinApartar ? `Hola ${barbero}, soy ${ped.nombre}. Quiero apartar en ${C.nombre}:\n` : `Hola ${barbero}, soy ${ped.nombre}. Aparté un pedido en ${C.nombre} (${ped.id}):\n`) +
       ped.lineas.map((l) => `• ${l.cantidad}× ${l.nombre}: ${money(l.total)}${l.promo ? " (" + l.promo + ")" : ""}`).join("\n") +
       `\n• Total: ${money(ped.total)}` + (ped.ahorro ? ` (ahorro ${money(ped.ahorro)})` : "") +
-      (ped.conCorte ? "\n• Lo recojo cuando vaya a mi corte" : "\n• Paso a recogerlo a la barbería") +
+      "\n• Paso a recogerlo a la barbería" + (ped.conCorte ? " (con mi corte, precio especial)" : "") +
       (ped.nota ? `\n• Nota: ${ped.nota}` : "");
     $("#cartWhats").href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg)}`;
     $("#cartDoneTitle").textContent = sinApartar ? "¡Ya casi!" : "¡Pedido apartado!";
     $("#cartDoneText").innerHTML = sinApartar
       ? `Tu pedido por <strong>${money(ped.total)}</strong> está listo para mandarse. Envía el WhatsApp para que ${esc(barbero)} te lo aparte. Pagas al recogerlo.`
       : `Tu pedido <strong>${esc(ped.id)}</strong> por <strong>${money(ped.total)}</strong> ya está apartado. ` +
-        `Manda el WhatsApp para que ${esc(barbero)} lo tenga listo${ped.conCorte ? " para tu corte" : ""}. Pagas al recogerlo.`;
+        `Manda el WhatsApp para que ${esc(barbero)} lo tenga listo. Lo recoges y lo pagas en la barbería.`;
     // Las piezas ya se descontaron: el catálogo y el carrito se ponen al día.
     if (!sinApartar) ped.lineas.forEach((l) => { const p = porId(l.id); if (p) p.stock = Math.max(0, p.stock - l.cantidad); });
     state.cart = {}; state.conCorte = false; guardarCarrito();

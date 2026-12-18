@@ -767,6 +767,9 @@
     const puedeRefrescar = () => state.token && document.visibilityState === "visible" && !state.sheet && !$("#board").hidden;
     setInterval(() => { if (puedeRefrescar()) load(true); }, 60000);
     document.addEventListener("visibilitychange", () => { if (puedeRefrescar()) load(true); });
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => {
+      if (e.data && e.data.tipo === "push" && e.data.tag === "cita" && state.token && !state.sheet) load(true);
+    });
   }
 
   /* ---------- lo que comparte con el panel de la tienda (js/admin-tienda.js) ---------- */
