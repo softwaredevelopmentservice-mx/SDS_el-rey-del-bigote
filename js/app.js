@@ -18,6 +18,11 @@
     const [y, m, d] = enlace.get("fecha").split("-").map(Number);
     state.date = new Date(y, m - 1, d);
   }
+  // Desde la confirmación rápida (js/cuenta.js): "otra hora" deja el día; "otro día" no deja nada.
+  window.RESERVA = {
+    soloDia() { horaPedida = null; state.time = null; },
+    sinDia() { horaPedida = null; state.time = null; state.date = null; },
+  };
 
   /* ---------- utilidades ---------- */
   const toMin = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };

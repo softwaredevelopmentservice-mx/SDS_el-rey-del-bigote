@@ -704,7 +704,7 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 .cuenta-sub { margin: 0 0 10px; font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
 .mis-citas { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
 .mis-citas li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 14px; border-radius: 10px; background: var(--ink-3); border: 1px solid var(--line); }
-.mis-citas .mc-dia { font-weight: 700; text-transform: capitalize; }
+.mis-citas .mc-dia { font-weight: 700; }
 .mis-citas strong { font-family: var(--f-display); font-weight: 900; font-size: 1.25rem; grid-row: span 2; align-self: center; }
 .mis-citas small { color: var(--mute); }
 .mis-citas .mc-vacia { display: block; color: var(--mute); }
@@ -778,3 +778,16 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 .jalar.listo { border-color: var(--gold); }
 .jalar.girando img { animation: girar .8s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
+
+/* Confirmación rápida de la cita de siempre */
+.rapida .guia-card h2 { margin-bottom: 16px; }
+.rapida-cita { display: grid; gap: 4px; padding: 16px; margin-bottom: 18px; border-radius: 14px; background: var(--ink-2); border: 1px solid rgba(217,178,74,.45); }
+.rapida-dia { color: var(--gold); font-weight: 700; font-size: .875rem; }
+.rapida-dia::first-letter, .mis-citas .mc-dia::first-letter { text-transform: uppercase; }
+.rapida-cita strong { font-size: 1.15rem; }
+.rapida-cita small { color: var(--mute); }
+.rapida-precio { margin-top: 6px; font-family: var(--f-display); font-weight: 900; font-size: 1.8rem; line-height: 1; }
+.rapida-precio em { font-family: var(--f-body); font-style: normal; font-size: .8rem; font-weight: 700; color: var(--gold-l); vertical-align: middle; }
+.rapida-otras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.rapida-otras .btn { width: 100%; margin: 0 !important; }
+.rapida .guia-card > p { color: var(--mute); }

@@ -325,8 +325,72 @@
     });
   }
 
+  /* ---------- "Tu horario está libre": confirmación en un toque ----------
+     El aviso abre /?rutina=1&fecha=…&hora=…#reserva. Con sesión se muestra la cita de siempre ya armada. */
+  async function rutinaRapida() {
+    const q = new URLSearchParams(location.search);
+    if (q.get("rutina") !== "1") return;
+    const fecha = q.get("fecha"), hora = q.get("hora");
+    // se limpia el enlace para que al recargar no vuelva a salir (fecha y hora siguen en la reserva)
+    history.replaceState(history.state, "", location.pathname + location.hash);
+    if (!sesion || !fecha || !hora) return;
+    let v;
+    try { v = await api("rutinaVer", { fecha, hora }); } catch (e) { return; } // sin rutina: se queda la reserva normal
+    const d = document.createElement("div");
+    d.className = "guia rapida";
+    const cerrar = () => { d.remove(); document.body.style.overflow = ""; };
+    const ir = (modo) => {
+      cerrar();
+      if (window.RESERVA) window.RESERVA[modo]();
+      location.hash = "#reserva";
+    };
+    const c = v.cita;
+    const cuando = `${fechaLarga(c.fecha)} · ${fmt12(c.hora)}`;
+    const tarjeta = `<div class="rapida-cita">
+        <span class="rapida-dia">${esc(cuando)}</span>
+        <strong>${esc(c.servicio)}</strong>
+        <small>con ${esc(barbero(c.barbero))} · ${c.minutos} min</small>
+        <b class="rapida-precio">$${c.precio}${c.promo ? ` <em>${esc(c.promo)}</em>` : ""}</b>
+      </div>`;
+    const card = (html) => { d.innerHTML = `<div class="guia-card" role="dialog" aria-modal="true" aria-labelledby="rapT" tabindex="-1">${html}</div>`; d.querySelector(".guia-card").focus(); };
+    card(v.libre
+      ? `<h2 id="rapT">¿Apartamos tu cita de siempre?</h2>${tarjeta}
+         <button type="button" class="btn btn-red btn-lg" data-r="si">Sí, apártala</button>
+         <div class="rapida-otras"><button type="button" class="btn btn-line" data-r="hora">Prefiero otra hora</button>
+         <button type="button" class="btn btn-line" data-r="dia">Prefiero otro día</button></div>
+         <p class="guia-nota" data-msg></p>`
+      : `<h2 id="rapT">Ese horario ya lo ganaron</h2>${tarjeta}
+         <p>Elige otra hora ese día o cambia de día.</p>
+         <div class="rapida-otras"><button type="button" class="btn btn-red" data-r="hora">Ver otras horas</button>
+         <button type="button" class="btn btn-line" data-r="dia">Otro día</button></div>`);
+    document.body.appendChild(d);
+    document.body.style.overflow = "hidden";
+    d.addEventListener("click", async (e) => {
+      if (e.target === d) return cerrar();
+      const b = e.target.closest("[data-r]");
+      if (!b) return;
+      if (b.dataset.r === "hora") return ir("soloDia");
+      if (b.dataset.r === "dia") return ir("sinDia");
+      if (b.dataset.r === "listo") { cerrar(); location.hash = "#cuenta"; return; }
+      b.disabled = true; b.textContent = "Apartando…";
+      try {
+        await api("rutinaApartar", { fecha, hora });
+        const nom = barbero(c.barbero);
+        const wa = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(`Hola ${nom}, soy ${sesion.cliente.nombre} ${sesion.cliente.apellidos}. Aparté mi cita de siempre: ${cuando}, ${c.servicio}.`)}`;
+        card(`<h2 id="rapT">¡Listo, te esperamos!</h2>${tarjeta}
+          <a class="btn btn-red btn-lg" href="${wa}" target="_blank" rel="noopener">Avisar por WhatsApp</a>
+          <button type="button" class="btn btn-line" data-r="listo">Ver mis citas</button>`);
+        refrescar();
+      } catch (err) {
+        b.disabled = false; b.textContent = "Sí, apártala";
+        d.querySelector("[data-msg]").textContent = err.message === "ocupado" ? "Alguien la acaba de apartar. Elige otra hora." : "No se pudo apartar. Revisa tu internet e inténtalo otra vez.";
+      }
+    });
+  }
+
   pintar();
   refrescar();
+  setTimeout(rutinaRapida, 300);
   if (window.AVISOS && C.apiUrl) window.AVISOS.llave(C.apiUrl).catch(() => {}); // lista antes de que toquen el botón
   setTimeout(bienvenida, 600);
 })();
