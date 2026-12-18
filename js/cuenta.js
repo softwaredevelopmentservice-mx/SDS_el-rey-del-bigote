@@ -143,8 +143,7 @@
     let html;
     if (activos) {
       html = `<div class="avisos-on"><span class="avisos-ico on" aria-hidden="true"></span>
-        <div><strong>Avisos activos</strong><p>Te avisamos un día antes de tu cita y cuando tu horario de siempre esté libre.</p></div></div>
-        <button type="button" class="btn btn-line btn-sm" data-probar>Probar notificación</button>`;
+        <div><strong>Avisos activos</strong><p>Te avisamos un día antes de tu cita y cuando tu horario de siempre esté libre.</p></div></div>`;
     } else if (est === "instalar-ios") {
       html = `<div class="avisos-on"><span class="avisos-ico" aria-hidden="true"></span>
         <div><strong>Instala la app para recibir avisos</strong><p>En iPhone los avisos llegan solo con la app en tu pantalla de inicio.</p></div></div>
