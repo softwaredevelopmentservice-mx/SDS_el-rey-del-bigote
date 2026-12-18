@@ -104,15 +104,15 @@
         <text x="158" y="58" font-size="7.5" font-weight="700" text-anchor="end" fill="#1a73e8">Agregar</text>
         <rect x="22" y="72" width="136" height="56" rx="10" fill="#fff"/>
         <image href="${ICONO}" x="30" y="80" width="40" height="40"/>
-        <text x="80" y="96" font-size="9" fill="#1c1c1e">El Rey del Bigote</text><rect x="80" y="104" width="62" height="5" rx="2.5" fill="#c7c7cc"/>
+        <text x="80" y="96" font-size="9" fill="#1c1c1e">${app === "panel" ? "Panel Rey" : "Rey del Bigote"}</text><rect x="80" y="104" width="62" height="5" rx="2.5" fill="#c7c7cc"/>
         <rect x="22" y="138" width="136" height="28" rx="10" fill="#fff"/><text x="32" y="156" font-size="8.5" fill="#1c1c1e">Abrir como app web</text>
         <rect x="128" y="145" width="22" height="13" rx="6.5" fill="#34c759"/><circle cx="143.5" cy="151.5" r="5" fill="#fff"/>
         ${anillo(144, 55, 14)}`) },
-    { t: "¡Listo! Ábrela desde tu inicio", d: "Te queda el ícono junto a tus apps. Ábrela desde ahí y activa los avisos.",
+    { t: app === "panel" ? "¡Listo! Ábrelo desde tu inicio" : "¡Listo! Ábrela desde tu inicio", d: app === "panel" ? "Te queda el ícono dorado del panel. Ábrelo desde ahí y en Tu negocio activa los avisos de citas y pedidos." : "Te queda el ícono junto a tus apps. Ábrela desde ahí y activa los avisos.",
       img: () => marco(`<rect x="12" y="12" width="156" height="276" rx="19" fill="#20232b"/>
         ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => `<rect x="${26 + (i % 4) * 34}" y="${48 + Math.floor(i / 4) * 44}" width="26" height="26" rx="7" fill="${["#4a90d9", "#5ac8fa", "#ff9500", "#34c759", "#af52de", "#ff3b30", "#8e8e93", "#ffcc00", "#5856d6", "#30b0c7", "#ff2d55"][i]}" opacity=".85"/>`).join("")}
         <image href="${ICONO}" x="128" y="136" width="26" height="26"/>
-        <text x="141" y="172" font-size="5.5" text-anchor="middle" fill="#fff">El Rey del…</text>
+        <text x="141" y="172" font-size="5.5" text-anchor="middle" fill="#fff">${app === "panel" ? "Panel Rey" : "Rey del Bi…"}</text>
         ${anillo(141, 149, 18)}
         <rect x="22" y="246" width="136" height="34" rx="12" fill="#ffffff" opacity=".18"/>`) },
   ];
