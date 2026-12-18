@@ -55,6 +55,8 @@
     b.hidden = !n;
     $("#toShop").setAttribute("aria-label", n ? `Tienda: ${n} ${n === 1 ? "pedido pendiente" : "pedidos pendientes"}` : "Tienda");
     $("#tabPedN").textContent = n ? n : "";
+    const t = $("#tabBadgePedidos");
+    if (t) { t.textContent = n; t.hidden = !n; }
   }
 
   /* ---------- vista ---------- */
@@ -66,7 +68,7 @@
 
   function setTab(tab) {
     state.tab = tab;
-    $$("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+    $$(".tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
     $("#tabPedidos").hidden = tab !== "pedidos";
     $("#tabProductos").hidden = tab !== "productos";
   }
@@ -372,7 +374,7 @@
   function bind() {
     $("#toShop").addEventListener("click", abrir);
     $("#shopBack").addEventListener("click", () => A.volver());
-    $$("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    $$(".tabs [data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
     $("#pedTodos").addEventListener("change", (e) => { state.todos = e.target.checked; renderPedidos(); });
     $("#shopRefresh").addEventListener("click", () => cargar(true));
     $("#pedidos").addEventListener("click", (e) => {
@@ -411,6 +413,7 @@
 
   window.ADMIN_TIENDA = {
     alEntrar() { cargar(true); },
+    abrir,
     alSalir() { state.pedidos = []; state.productos = []; state.cargado = false; cerrarEditor(); renderBadge(); },
   };
 })();

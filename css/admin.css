@@ -10,8 +10,8 @@
 @media (max-width: 600px) { .admin .brand span { display: none; } }
 
 /* ---------- Entrada ---------- */
-.login { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
-  background: radial-gradient(60% 50% at 20% 10%, rgba(217,178,74,.14), transparent 70%), radial-gradient(60% 50% at 80% 90%, rgba(239,219,126,.08), transparent 70%), var(--ink); }
+.login { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; align-content: center; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+  background: var(--ink); }
 .login-card { position: relative; overflow: hidden; width: min(400px, 100%); padding: 44px 24px 26px; border-radius: 14px; background: var(--ink-3); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; box-shadow: 0 40px 80px -30px #000; animation: cardIn .6s var(--ease) both; }
 .login-stripes { position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--stripes); background-size: 62px 62px; animation: slide 1.4s linear infinite; }
 .login-logo { width: 96px; height: auto; margin: 0 auto 8px; }
@@ -37,7 +37,7 @@
 .stat { padding: 14px 16px; border-radius: var(--r); background: var(--ink-3); border: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
 .stat-n { font-family: var(--f-display); font-weight: 900; font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stat-l { color: var(--mute); font-size: .875rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.stat-next { background: var(--gold) var(--gold-grad); border-color: var(--gold); color: var(--on-gold); }
+.stat-next { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
 .stat-next .stat-l { color: rgba(21,17,10,.8); }
 @media (max-width: 520px) { .stats { grid-template-columns: 1fr 1fr; } .stat-next { grid-column: 1 / -1; } }
 
@@ -134,7 +134,7 @@
 .set-promo { padding: 16px 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
 .set-promo-h { flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .set-promo-h b { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: 1.3rem; }
-.set-foot { position: sticky; bottom: 0; margin-top: 24px; padding: 16px 0; background: linear-gradient(180deg, transparent, var(--ink) 30%); display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex-wrap: wrap; }
+.set-foot { position: sticky; bottom: 0; margin-top: 24px; padding: 16px 0; background: var(--ink); display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex-wrap: wrap; }
 .set-foot .err { margin: 0; flex: 1 1 200px; }
 
 /* aviso de que la promo cambia al recorrer de día */
@@ -196,7 +196,7 @@
 /* editor */
 .prod-edit { width: min(620px, 100%); }
 .foto-box { display: flex; gap: 16px; align-items: center; margin: 6px 0 18px; }
-.foto-prev { flex: none; width: 120px; height: 120px; border-radius: 10px; overflow: hidden; background: radial-gradient(70% 70% at 50% 40%, #23201a, #121214); border: 1px solid var(--line); display: grid; place-items: center; }
+.foto-prev { flex: none; width: 120px; height: 120px; border-radius: 10px; overflow: hidden; background: #17161a; border: 1px solid var(--line); display: grid; place-items: center; }
 .foto-prev > img { width: 100%; height: 100%; object-fit: cover; }
 .foto-prev .loader { padding: 8px; font-size: .75rem; gap: 6px; }
 .foto-prev .loader-pole { width: 40px; height: 40px; }
@@ -229,3 +229,16 @@
 .pe-delete { margin-right: auto; border-color: rgba(224,70,76,.5); color: #ff9da1; }
 .pe-delete:hover { border-color: var(--danger) !important; }
 @media (max-width: 520px) { .sheet-foot .pe-delete { flex-basis: 100%; order: 3; } .foto-prev { width: 96px; height: 96px; } }
+
+/* ---------- Panel como app (celular o instalado) ---------- */
+.tabbar-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.login-instalar { width: min(420px, calc(100% - 32px)); margin: 18px auto 0; }
+@media (max-width: 760px) {
+  .tabbar-panel:not([hidden]) { display: grid; }
+  .admin #toShop, .admin #toSettings, .admin #shopBack, .admin #backToBoard { display: none; }
+  .admin .app { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .admin .set-foot { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+}
+.instalada .tabbar-panel:not([hidden]) { display: grid; }
+.instalada .admin .app { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+.instalada .admin .set-foot { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }

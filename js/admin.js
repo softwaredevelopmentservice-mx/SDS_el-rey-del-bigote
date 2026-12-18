@@ -7,6 +7,7 @@
   const T = window.TIENDA;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
   const DIAS_CORTO = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
   const DEMO = !C.apiUrl;
@@ -169,6 +170,7 @@
   function showApp() {
     $("#login").hidden = true;
     $("#app").hidden = false;
+    $("#tabbar").hidden = false;
     const b = C.barberos[0];
     $("#hello").textContent = `Hola, ${b ? b.nombre : "barbero"}`;
     const hoy = dayLong(iso(today()));
@@ -177,6 +179,7 @@
     load();
     cargarConfig().then((cambio) => { if (cambio && !$("#board").hidden) render(); });
     if (window.ADMIN_TIENDA) window.ADMIN_TIENDA.alEntrar();
+    if (location.hash && location.hash !== "#citas") setTimeout(rutaPanel, 0);
   }
 
   /** Al abrir el panel con una sesión guardada, se revisa que siga viva antes de entrar. */
@@ -197,6 +200,7 @@
     state.token = ""; state.citas = [];
     if (window.ADMIN_TIENDA) window.ADMIN_TIENDA.alSalir();
     $("#app").hidden = true;
+    $("#tabbar").hidden = true;
     $("#login").hidden = false;
     $("#pin").value = "";
     $("#pin").focus();
@@ -527,9 +531,31 @@
   }
 
   /** Solo una vista a la vez: citas, tu negocio o tienda. */
+  /** Cambio animado (View Transitions). Si otra la interrumpe, solo se salta la animación. */
+  function transicion(fn) {
+    const t = document.startViewTransition(fn);
+    [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
+  }
+  const ANCLA = { board: "citas", settings: "negocio", shop: "tienda" };
   function vista(id) {
-    ["board", "settings", "shop"].forEach((v) => { const el = $("#" + v); if (el) el.hidden = v !== id; });
-    window.scrollTo(0, 0);
+    const cambia = $("#" + id).hidden;
+    const aplicar = () => {
+      ["board", "settings", "shop"].forEach((v) => { const el = $("#" + v); if (el) el.hidden = v !== id; });
+      $$("#tabbar a").forEach((a) => { if (a.dataset.tab === ANCLA[id]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+      window.scrollTo(0, 0);
+    };
+    // Cada vista tiene su #ancla: el botón "atrás" del celular regresa a la anterior.
+    if (location.hash.slice(1) !== ANCLA[id]) history.pushState(null, "", "#" + ANCLA[id]);
+    if (cambia && !reducido && document.startViewTransition) transicion(aplicar); else aplicar();
+  }
+
+  /** Abre la vista que pide el #ancla (al cargar, al tocar la barra o con "atrás"). */
+  function rutaPanel() {
+    if ($("#app").hidden) return;
+    const h = location.hash.slice(1);
+    if (h === "negocio") { if ($("#settings").hidden) openSettings(); }
+    else if (h === "tienda") { if ($("#shop").hidden && window.ADMIN_TIENDA) window.ADMIN_TIENDA.abrir(); }
+    else if ($("#board").hidden) closeSettings();
   }
 
   function openSettings() {
@@ -735,6 +761,8 @@
     $("#sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") closeSheet(); });
     $("#msg").addEventListener("focus", () => { $("#msg").readOnly = false; });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+    window.addEventListener("popstate", rutaPanel);
+    window.addEventListener("hashchange", rutaPanel);
     // actualizar solo cada minuto si la pestaña está visible y no hay nada abierto
     const puedeRefrescar = () => state.token && document.visibilityState === "visible" && !state.sheet && !$("#board").hidden;
     setInterval(() => { if (puedeRefrescar()) load(true); }, 60000);

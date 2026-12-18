@@ -233,6 +233,20 @@ Si estas pruebas se van a repetir seguido, vale la pena meterlas al repo en una 
 
 ## 15. Estado del trabajo (17 de diciembre de 2026)
 
+**App en el celular (rama `feature/app-movil`, sale de `feature/cloudflare`).**
+- **Modo app** (`js/pantallas.js`): a 760 px o menos, o instalada, la página se vuelve 5 pantallas (Inicio, Precios, Reservar, Tienda, Visítanos) con barra abajo. Cada pantalla es un `#ancla`, así funcionan los enlaces de siempre y el "atrás" del celular. Las transiciones usan View Transitions. En computadora no cambia nada.
+- **Dos apps instalables:**
+  - Sitio de clientes: `manifest.webmanifest`, scope `/`, ícono negro (`assets/app-*.png`).
+  - Panel: `admin.webmanifest`, scope `/admin`, ícono dorado (`assets/panel-*.png`). Va como `/admin` y no `/admin.html`, porque Cloudflare Pages redirige `.html`.
+- **Service worker `sw.js`:**
+  - HTML: primero la red.
+  - CSS, JS e imágenes: primero la copia guardada.
+  - La API nunca se guarda.
+  - **Al publicar cambios, subir `VERSION` en `sw.js`.**
+- **`js/pwa.js`:** invitación a instalar. En Android usa el diálogo del navegador; en iPhone, una guía de Compartir → Agregar a inicio.
+- **Panel en celular:** barra Citas / Tienda / Negocio con `#citas`, `#tienda` y `#negocio`.
+- **Más limpio:** dorado plano sin degradados (Cristian no quiere degradados en sitios; el logo conserva el suyo porque es la marca), sin resplandores de fondo y animaciones más cortas y suaves (`--ease` nueva).
+
 **Backend a Cloudflare (rama `feature/cloudflare`).** Se arrancó la plataforma SaaS de SDS con esta barbería como primer negocio.
 - Repo nuevo `sds-plataforma`: Worker + D1 + R2. Tiene migraciones, una semilla, un CLI de SDS para dar de alta negocios y 28 pruebas: las 21 que tenía `Code.gs`, más sesiones, aislamiento entre negocios, concurrencia y paridad de precios con `js/tienda.js`.
 - En este repo: `apiUrl` apunta a la plataforma (falta poner el subdominio real en `PENDIENTE` al desplegar). El panel usa token de sesión en `localStorage` y borra el PIN viejo que guardaba `sessionStorage`.

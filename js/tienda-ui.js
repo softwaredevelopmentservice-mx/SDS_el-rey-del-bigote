@@ -146,6 +146,8 @@
   function renderFab(bump) {
     const fab = $("#cartFab");
     const n = piezas();
+    const tab = $("#tabCart");
+    if (tab) { tab.textContent = n; tab.hidden = !n; }
     if (!n) { fab.hidden = true; return; }
     const q = cotizacion();
     fab.hidden = false;
