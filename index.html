@@ -320,7 +320,14 @@
               <label class="field"><span>Apellidos</span><input name="apellidos" autocomplete="family-name" required placeholder="Pérez López"></label>
             </div>
             <label class="field"><span>WhatsApp</span><input name="telefono" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" required placeholder="10 dígitos"></label>
-            <label class="field"><span>Fecha de nacimiento <em>· para tu regalo de cumpleaños</em></span><input name="nacimiento" type="date" required min="1920-01-01"></label>
+            <fieldset class="field fecha3" id="nacimiento">
+              <legend><span>Fecha de nacimiento <em>· para tu regalo de cumpleaños</em></span></legend>
+              <div class="fecha3-in">
+                <select name="nac_d" aria-label="Día" required><option value="">Día</option></select>
+                <select name="nac_m" aria-label="Mes" required><option value="">Mes</option></select>
+                <select name="nac_a" aria-label="Año" required><option value="">Año</option></select>
+              </div>
+            </fieldset>
             <label class="field"><span>NIP de 4 números <em>· para entrar desde otro celular</em></span><input name="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" pattern="[0-9]{4}" required placeholder="••••"></label>
             <p class="err" data-err role="alert"></p>
             <button class="btn btn-red btn-lg" type="submit">Crear mi cuenta</button>

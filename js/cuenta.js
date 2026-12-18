@@ -50,14 +50,32 @@
   $("#segEntrar").addEventListener("click", () => pestana(false));
 
   const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  // Fecha de nacimiento: no se puede elegir hoy ni días futuros (iOS a veces deja pasar el max del calendario).
-  const nac = $("#formRegistro [name=nacimiento]");
-  const ayer = () => { const d = new Date(); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  nac.max = ayer();
-  nac.addEventListener("change", () => {
-    if (nac.value && nac.value >= hoyISO()) { nac.value = ""; error($("#formRegistro"), "nacimiento", "La fecha de nacimiento no puede ser hoy ni una fecha futura."); }
-    else if (nac.value) error($("#formRegistro"));
-  });
+  /* Fecha de nacimiento con 3 listas (día, mes, año): el calendario de iPhone deja escoger fechas futuras
+     aunque tenga límite. Aquí solo existen fechas reales y anteriores a hoy. */
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const fr = $("#formRegistro");
+  const selD = fr.elements.nac_d, selM = fr.elements.nac_m, selA = fr.elements.nac_a;
+  (function llenarFecha() {
+    const h = new Date();
+    for (let a = h.getFullYear(); a >= 1920; a--) selA.add(new Option(String(a), String(a)));
+    MESES.forEach((m, i) => selM.add(new Option(m[0].toUpperCase() + m.slice(1), String(i + 1))));
+    for (let d = 1; d <= 31; d++) selD.add(new Option(String(d), String(d)));
+  })();
+  function ajustarFecha() {
+    const h = new Date(), a = Number(selA.value), m = Number(selM.value);
+    const esteAno = a === h.getFullYear();
+    // meses futuros (en el año actual) no se pueden
+    [...selM.options].forEach((o) => { if (o.value) o.disabled = esteAno && Number(o.value) > h.getMonth() + 1; });
+    if (selM.selectedOptions[0] && selM.selectedOptions[0].disabled) selM.value = "";
+    // días que no existen (31 de abril, 29 de feb.) o que no han llegado
+    const dias = m ? new Date(a || 2000, m, 0).getDate() : 31;
+    const tope = esteAno && Number(selM.value) === h.getMonth() + 1 ? h.getDate() - 1 : dias;
+    [...selD.options].forEach((o) => { if (o.value) o.disabled = Number(o.value) > Math.min(dias, tope); });
+    if (selD.selectedOptions[0] && selD.selectedOptions[0].disabled) selD.value = "";
+  }
+  [selD, selM, selA].forEach((s) => s.addEventListener("change", ajustarFecha));
+  const fechaNac = () => selD.value && selM.value && selA.value
+    ? `${selA.value}-${selM.value.padStart(2, "0")}-${selD.value.padStart(2, "0")}` : "";
 
   function error(form, campo, msg) {
     form.querySelectorAll("[aria-invalid]").forEach((x) => x.removeAttribute("aria-invalid"));
@@ -97,7 +115,8 @@
     if (v.nombre.trim().length < 2) return error(f, "nombre", "Escribe tu nombre.");
     if (v.apellidos.trim().length < 2) return error(f, "apellidos", "Escribe tus apellidos.");
     if (tel(v.telefono).length !== 10) return error(f, "telefono", "Tu WhatsApp a 10 dígitos, por ejemplo 7861234567.");
-    if (!v.nacimiento || v.nacimiento >= hoyISO()) return error(f, "nacimiento", "Elige tu fecha de nacimiento.");
+    v.nacimiento = fechaNac();
+    if (!v.nacimiento || v.nacimiento >= hoyISO()) return error(f, !selD.value ? "nac_d" : !selM.value ? "nac_m" : "nac_a", "Elige tu fecha de nacimiento (día, mes y año).");
     if (!/^\d{4}$/.test(v.pin)) return error(f, "pin", "El NIP son 4 números.");
     error(f);
     enviar(f, "registro", { nombre: v.nombre.trim(), apellidos: v.apellidos.trim(), telefono: tel(v.telefono), nacimiento: v.nacimiento, pin: v.pin }, f.querySelector("[type=submit]"));
