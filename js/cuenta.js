@@ -133,6 +133,8 @@
   sec.querySelectorAll("[name=pin]").forEach((i) => i.addEventListener("input", () => { i.value = i.value.replace(/\D/g, "").slice(0, 4); }));
 
   /* ---------- con sesión ---------- */
+  // TEMPORAL: botones para mandarse un ejemplo de cada aviso y revisar adónde lleva. Poner en false para quitarlos.
+  const EJEMPLOS_ON = true;
   let datos = { citas: [], avisos: 0, push: true };
 
   function pintarAvisos() {
@@ -143,7 +145,10 @@
     let html;
     if (activos) {
       html = `<div class="avisos-on"><span class="avisos-ico on" aria-hidden="true"></span>
-        <div><strong>Avisos activos</strong><p>Te avisamos un día antes de tu cita y cuando tu horario de siempre esté libre.</p></div></div>`;
+        <div><strong>Avisos activos</strong><p>Te avisamos un día antes de tu cita y cuando tu horario de siempre esté libre.</p></div></div>
+        ${EJEMPLOS_ON ? `<div class="ejemplos"><small>Pruebas (temporal): toca uno, cierra la app y abre el aviso para ver adónde lleva.</small>
+          ${[["bienvenida", "Cuenta creada"], ["recordatorio", "Recordatorio"], ["rutina", "Horario libre"], ["cita", "Nueva cita (Lando)"], ["pedido", "Nuevo pedido (Lando)"]]
+            .map(([t, n]) => `<button type="button" class="btn btn-line btn-sm" data-ejemplo="${t}">${n}</button>`).join("")}</div>` : ""}`;
     } else if (est === "instalar-ios") {
       html = `<div class="avisos-on"><span class="avisos-ico" aria-hidden="true"></span>
         <div><strong>Instala la app para recibir avisos</strong><p>En iPhone los avisos llegan solo con la app en tu pantalla de inicio.</p></div></div>
@@ -219,6 +224,11 @@
     if (b.hasAttribute("data-instalar")) { window.PWA && window.PWA.instalar(); return; }
     b.disabled = true;
     try {
+      if (b.hasAttribute("data-ejemplo")) {
+        const r = await api("ejemplo", { tipo: b.dataset.ejemplo });
+        msg(r.enviadas ? `Enviado “${b.textContent}”. Debe llegarte en unos segundos.` : "No se pudo entregar. Toca “Activar avisos” otra vez.");
+        return;
+      }
       if (b.hasAttribute("data-activar")) {
         const sub = await window.AVISOS.activar(() => window.AVISOS.llave(C.apiUrl));
         await api("suscribir", { sub });

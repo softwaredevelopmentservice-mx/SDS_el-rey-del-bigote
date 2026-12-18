@@ -769,3 +769,5 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 .fecha3 select { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; min-height: 52px; padding: 0 28px 0 12px; border-radius: var(--r); background: var(--ink-3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a8b3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 10px center / 14px no-repeat; border: 1.5px solid var(--line); color: var(--white); font: inherit; font-size: 1rem; }
 .fecha3 select:focus { outline: none; border-color: var(--gold-l); box-shadow: 0 0 0 4px rgba(217,178,74,.28); }
 .fecha3 select[aria-invalid="true"] { border-color: #f06a6f; }
+.ejemplos { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.ejemplos small { width: 100%; color: var(--mute); font-size: .8rem; }
