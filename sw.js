@@ -3,7 +3,7 @@
    - CSS, JS, imágenes y fuentes: primero la copia guardada, y se actualiza por detrás.
    - La API (otro dominio) nunca se guarda: citas, pedidos y piezas siempre van en vivo.
    Al cambiar archivos del sitio, sube VERSION para que los celulares tomen lo nuevo. */
-const VERSION = "rdb-2026-12-18d";
+const VERSION = "rdb-2026-12-18e";
 const BASE = [
   "./", "index.html", "admin.html", "css/styles.css", "css/admin.css",
   "js/config.js", "js/negocio.js", "js/tienda.js", "js/app.js", "js/tienda-ui.js", "js/pantallas.js", "js/pwa.js", "js/avisos.js", "js/cuenta.js",
@@ -11,7 +11,8 @@ const BASE = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(BASE)).then(() => self.skipWaiting()));
+  // cache: "reload" = bajar todo nuevo de internet, no de la memoria del navegador
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(BASE.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {

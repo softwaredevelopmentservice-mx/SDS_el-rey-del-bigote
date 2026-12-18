@@ -5,8 +5,23 @@
 (function () {
   "use strict";
 
+  /* Actualizaciones: al abrir o volver a la app se busca versión nueva; cuando llega, la página se
+     recarga una vez sola para mostrarla (antes había que cerrar y abrir la app dos veces). */
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    const habiaVersion = !!navigator.serviceWorker.controller;
+    let recargando = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!habiaVersion || recargando) return; // la primera instalación no necesita recargar
+      recargando = true;
+      location.reload();
+    });
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
+        const buscar = () => reg.update().catch(() => {});
+        document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") buscar(); });
+        setInterval(buscar, 30 * 60 * 1000);
+      }).catch(() => {});
+    });
   }
 
   const caja = document.querySelector("[data-instalar]");
