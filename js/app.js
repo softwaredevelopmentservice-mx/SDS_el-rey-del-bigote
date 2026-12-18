@@ -11,6 +11,13 @@
   const DIAS_CORTO = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
   const state = { barber: null, who: null, style: null, beard: false, date: null, time: null, step: 1 };
+  // Desde el aviso "tu horario de siempre está libre": ?fecha=YYYY-MM-DD&hora=HH:MM deja día y hora ya elegidos.
+  const enlace = new URLSearchParams(location.search);
+  let horaPedida = /^\d{2}:\d{2}$/.test(enlace.get("hora") || "") ? enlace.get("hora") : null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(enlace.get("fecha") || "")) {
+    const [y, m, d] = enlace.get("fecha").split("-").map(Number);
+    state.date = new Date(y, m - 1, d);
+  }
 
   /* ---------- utilidades ---------- */
   const toMin = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
@@ -55,6 +62,9 @@
         <h3 class="promo-title">${esc(p.titulo)}</h3>
         <p class="promo-text"><span class="visually-hidden">${DIAS[p.dia]}: </span>${esc(p.detalle)}</p>
       </li>`).join("");
+    // En el celular las promos van en una fila que se desliza: la de hoy queda a la vista.
+    const hoyEl = list.querySelector(".is-today");
+    if (hoyEl && list.scrollWidth > list.clientWidth) requestAnimationFrame(() => { list.scrollLeft = Math.max(0, hoyEl.offsetLeft - 16); });
   }
 
   /* ---------- cálculo del servicio ---------- */
@@ -283,6 +293,12 @@
       html += `<button type="button" class="slot" style="--i:${i++}" role="radio" aria-checked="${state.time === hh}" data-time="${hh}" ${ok ? "" : "disabled"} aria-label="${fmt12(hh)}${ok ? "" : ", ocupado"}">${fmt12(hh).replace(" ", " ")}</button>`;
     }
     box.innerHTML = libres ? html : `<p class="slots-empty">Ya no quedan horarios este día. Prueba con otro.</p>`;
+    if (horaPedida && !state.time) {
+      const pedido = box.querySelector(`.slot[data-time="${horaPedida}"]:not([disabled])`);
+      if (pedido) { state.time = horaPedida; pedido.setAttribute("aria-checked", "true"); }
+      horaPedida = null;
+    }
+    if (state.time && box.querySelector(`.slot[data-time="${state.time}"][aria-checked="true"]`)) $("#toStep3").disabled = false;
     $$(".slot:not([disabled])", box).forEach((btn) => btn.addEventListener("click", () => {
       state.time = btn.dataset.time;
       $$(".slot", box).forEach((x) => x.setAttribute("aria-checked", String(x === btn)));
@@ -302,6 +318,11 @@
       if (s === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
     });
     if (n === 2) { if (!$("#days").children.length) renderDays(); renderPromoHint(); renderSlots(); }
+    if (n === 3 && window.CUENTA && window.CUENTA.cliente()) {
+      const c = window.CUENTA.cliente();
+      if (!$("#name").value.trim()) $("#name").value = `${c.nombre} ${c.apellidos}`.trim();
+      if (!$("#phone").value.trim()) $("#phone").value = c.telefono;
+    }
     if (scroll) {
       const top = $("#reserva").getBoundingClientRect().top;
       if (top < -40 || top > window.innerHeight * 0.5) $("#reserva").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
@@ -357,12 +378,14 @@
     btn.disabled = true; btn.textContent = "Apartando…";
     try {
       if (C.apiUrl) {
-        const res = await fetch(C.apiUrl, { method: "POST", body: JSON.stringify({ action: "reservar", cita }) });
+        const cliente = window.CUENTA && window.CUENTA.token();
+        const res = await fetch(C.apiUrl, { method: "POST", body: JSON.stringify({ action: "reservar", cita, cliente }) });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "No se pudo guardar");
       } else { const list = readLocal(); list.push(cita); writeLocal(list); }
       busyCache.clear();
       showDone(cita);
+      document.dispatchEvent(new CustomEvent("cita-apartada"));
     } catch (err) {
       const taken = err.message === "ocupado";
       $("#formErr").textContent = taken ? "Alguien acaba de apartar esa hora. Elige otra, por favor."

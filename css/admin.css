@@ -242,3 +242,17 @@
 .instalada .tabbar-panel:not([hidden]) { display: grid; }
 .instalada .admin .app { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 .instalada .admin .set-foot { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+
+/* Avisos y clientes (Tu negocio) */
+.avisos-acc { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pill-on, .pill-off { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+.pill-on { background: rgba(217,178,74,.16); color: var(--gold-l); }
+.pill-off { background: var(--ink-3); color: var(--mute); }
+.set-card .cnt { color: var(--mute); font-size: 1.1rem; }
+.clientes-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.clientes-lista li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--ink-3); border: 1px solid var(--line); }
+.clientes-lista li > div { min-width: 0; }
+.clientes-lista strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clientes-lista small { color: var(--mute); }
+.clientes-lista .vacio { display: block; color: var(--mute); }
+@media (max-width: 520px) { .clientes-lista li { grid-template-columns: 1fr auto; } .clientes-lista li .btn { grid-column: 1 / -1; } }

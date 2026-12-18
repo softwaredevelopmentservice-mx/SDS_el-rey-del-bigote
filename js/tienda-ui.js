@@ -70,10 +70,15 @@
     return money(p.precio);
   }
 
-  function controlHTML(p) {
-    if (p.stock < 1) return `<button type="button" class="btn btn-line btn-sm" disabled>Agotado</button>`;
+  /** Botón de la tarjeta: "+" redondo; en la ficha, botón grande. Ya en el pedido: contador. */
+  function controlHTML(p, grande) {
+    if (p.stock < 1) return grande ? `<button type="button" class="btn btn-line btn-lg" disabled>Agotado</button>` : "";
     const n = state.cart[p.id] || 0;
-    if (!n) return `<button type="button" class="btn btn-red btn-sm" data-add="${esc(p.id)}" aria-label="Agregar ${esc(p.nombre)} a tu pedido">Agregar</button>`;
+    if (!n) {
+      return grande
+        ? `<button type="button" class="btn btn-red btn-lg" data-add="${esc(p.id)}">Agregar al pedido</button>`
+        : `<button type="button" class="add-round" data-add="${esc(p.id)}" aria-label="Agregar ${esc(p.nombre)} a tu pedido"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
+    }
     return stepperHTML(p, n);
   }
 
@@ -94,6 +99,7 @@
     const promoLinea = e && (pr.tipo === "combo" || pr.tipo === "cantidad") ? `<p class="prod-promo">${esc(e.larga)}</p>` : "";
     const quedan = !agotado && p.stock <= 3 ? `<p class="prod-stock">${p.stock === 1 ? "Queda 1" : `Quedan ${p.stock}`}</p>` : "";
     return `<li class="prod${agotado ? " is-out" : ""}" data-id="${esc(p.id)}" style="--i:${i}">
+      <button type="button" class="prod-ver" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}"></button>
       <div class="prod-img">
         ${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">` : `<span class="prod-ph" aria-hidden="true"><img src="assets/logo.svg" alt=""></span>`}
         ${e ? `<span class="prod-badge">${esc(e.corta)}</span>` : ""}
@@ -123,11 +129,62 @@
     grid.innerHTML = lista.map(tarjetaHTML).join("");
   }
 
-  /** Solo cambia el botón/contador de una tarjeta, sin repintar toda la cuadrícula. */
+  /** Solo cambia el botón/contador de una tarjeta (y de la ficha abierta), sin repintar todo. */
   function refrescarTarjeta(id) {
     const p = porId(id);
     const el = document.querySelector(`.prod[data-id="${CSS.escape(id)}"] .prod-ctl`);
     if (p && el) el.innerHTML = controlHTML(p);
+    const f = $("#ficha");
+    if (p && f && !f.hidden && f.dataset.id === id) $("#fichaCtl").innerHTML = controlHTML(p, true) + (state.cart[id] ? `<button type="button" class="btn btn-line" data-ver-pedido>Ver mi pedido</button>` : "");
+  }
+
+  /* ---------- ficha del producto (al tocar la tarjeta) ---------- */
+  let fichaFoco = null;
+  function abrirFicha(id) {
+    const p = porId(id);
+    if (!p) return;
+    let f = $("#ficha");
+    if (!f) {
+      f = document.createElement("div");
+      f.id = "ficha"; f.className = "ficha"; f.hidden = true;
+      f.innerHTML = `<div class="ficha-card" role="dialog" aria-modal="true" aria-labelledby="fichaNombre" tabindex="-1">
+        <button type="button" class="cart-x" data-cerrar-ficha aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div class="ficha-img" id="fichaImg"></div>
+        <div class="ficha-body" id="fichaBody"></div>
+        <div class="ficha-ctl" id="fichaCtl"></div>
+      </div>`;
+      document.body.appendChild(f);
+      f.addEventListener("click", (e) => {
+        if (e.target === f || e.target.closest("[data-cerrar-ficha]")) return cerrarFicha();
+        if (e.target.closest("[data-ver-pedido]")) { cerrarFicha(); return abrirCarrito(); }
+        const add = e.target.closest("[data-add]"), mas = e.target.closest("[data-mas]"), menos = e.target.closest("[data-menos]");
+        if (add) cambiar(add.dataset.add, 1); else if (mas) cambiar(mas.dataset.mas, 1); else if (menos) cambiar(menos.dataset.menos, -1);
+      });
+    }
+    const e = T.etiqueta(p);
+    const quedan = p.stock < 1 ? "Agotado por ahora" : p.stock <= 3 ? (p.stock === 1 ? "Queda 1 pieza" : `Quedan ${p.stock} piezas`) : "";
+    f.dataset.id = p.id;
+    $("#fichaImg").innerHTML = (p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}">` : `<span class="prod-ph" aria-hidden="true"><img src="assets/logo.svg" alt=""></span>`) +
+      (e && p.stock > 0 ? `<span class="prod-badge">${esc(e.corta)}</span>` : "");
+    $("#fichaBody").innerHTML = `${p.categoria ? `<small class="prod-cat">${esc(p.categoria)}</small>` : ""}
+      <h2 id="fichaNombre">${esc(p.nombre)}</h2>
+      <p class="ficha-precio">${precioHTML(p)}</p>
+      ${e ? `<p class="prod-promo">${esc(e.larga)}</p>` : ""}
+      ${p.descripcion ? `<p class="ficha-desc">${esc(p.descripcion)}</p>` : ""}
+      ${quedan ? `<p class="prod-stock">${quedan}</p>` : ""}
+      <p class="ficha-nota">Lo apartas aquí y lo pagas al recogerlo en la barbería.</p>`;
+    fichaFoco = document.activeElement;
+    f.hidden = false;
+    refrescarTarjeta(p.id);
+    document.body.style.overflow = "hidden";
+    f.querySelector(".ficha-card").focus();
+  }
+  function cerrarFicha() {
+    const f = $("#ficha");
+    if (!f || f.hidden) return;
+    f.hidden = true;
+    document.body.style.overflow = "";
+    if (fichaFoco && document.contains(fichaFoco)) fichaFoco.focus({ preventScroll: true });
   }
 
   /* ---------- carrito: cambios ---------- */
@@ -304,7 +361,11 @@
       else if (mas) cambiar(mas.dataset.mas, 1);
       else if (menos) cambiar(menos.dataset.menos, -1);
     };
-    $("#shopGrid").addEventListener("click", onCtl);
+    $("#shopGrid").addEventListener("click", (e) => {
+      const ver = e.target.closest("[data-ver]");
+      if (ver) return abrirFicha(ver.dataset.ver);
+      onCtl(e);
+    });
     $("#cartLines").addEventListener("click", onCtl);
     $("#cartFab").addEventListener("click", abrirCarrito);
     $("#cartClose").addEventListener("click", cerrarCarrito);
@@ -314,7 +375,7 @@
     $("#conCorte").addEventListener("change", (e) => { state.conCorte = e.target.checked; renderCart(); renderFab(); });
     $("#cartForm").addEventListener("submit", enviar);
     $("#cPhone").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/[^\d\s+]/g, ""); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarCarrito(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { cerrarFicha(); cerrarCarrito(); } });
   }
 
   /* ---------- inicio ---------- */

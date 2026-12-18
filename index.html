@@ -35,6 +35,7 @@
         <a href="#tienda">Tienda</a>
         <a href="#lando">Barbero</a>
         <a href="#visitanos">Horario</a>
+        <a href="#cuenta">Mi cuenta</a>
       </nav>
       <a class="btn btn-red btn-sm" href="#reserva">Reservar cita</a>
     </div>
@@ -296,6 +297,59 @@
       </div>
     </div>
 
+    <!-- Mi cuenta: registro, citas y avisos. Ver js/cuenta.js -->
+    <section class="cuenta" id="cuenta" aria-labelledby="cuenta-t">
+      <div class="wrap cuenta-in">
+        <div class="cuenta-intro">
+          <h2 id="cuenta-t" class="h2">Tu cuenta del Rey</h2>
+          <p class="lead">Regístrate una vez y te avisamos un día antes de tu cita. Si siempre vienes el mismo día, te avisamos cuando tu hora esté libre.</p>
+        </div>
+
+        <!-- sin sesión -->
+        <div class="cuenta-card" id="cuentaFuera">
+          <div class="seg" role="tablist" aria-label="Cuenta">
+            <button type="button" role="tab" id="segNueva" aria-selected="true" aria-controls="formRegistro">Crear cuenta</button>
+            <button type="button" role="tab" id="segEntrar" aria-selected="false" aria-controls="formEntrar">Ya tengo cuenta</button>
+          </div>
+
+          <form id="formRegistro" class="cuenta-form" role="tabpanel" aria-labelledby="segNueva" novalidate>
+            <div class="row2">
+              <label class="field"><span>Nombre</span><input name="nombre" autocomplete="given-name" required placeholder="Juan"></label>
+              <label class="field"><span>Apellidos</span><input name="apellidos" autocomplete="family-name" required placeholder="Pérez López"></label>
+            </div>
+            <label class="field"><span>WhatsApp</span><input name="telefono" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" required placeholder="10 dígitos"></label>
+            <label class="field"><span>Fecha de nacimiento <em>· para tu regalo de cumpleaños</em></span><input name="nacimiento" type="date" required min="1920-01-01"></label>
+            <label class="field"><span>NIP de 4 números <em>· para entrar desde otro celular</em></span><input name="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" pattern="[0-9]{4}" required placeholder="••••"></label>
+            <p class="err" data-err role="alert"></p>
+            <button class="btn btn-red btn-lg" type="submit">Crear mi cuenta</button>
+          </form>
+
+          <form id="formEntrar" class="cuenta-form" role="tabpanel" aria-labelledby="segEntrar" novalidate hidden>
+            <label class="field"><span>WhatsApp</span><input name="telefono" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" required placeholder="10 dígitos"></label>
+            <label class="field"><span>NIP</span><input name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" required placeholder="••••"></label>
+            <p class="err" data-err role="alert"></p>
+            <button class="btn btn-red btn-lg" type="submit">Entrar</button>
+            <p class="cuenta-nota">¿Olvidaste tu NIP? Escríbenos por WhatsApp y te ayudamos.</p>
+          </form>
+        </div>
+
+        <!-- con sesión -->
+        <div class="cuenta-card" id="cuentaDentro" hidden>
+          <div class="cuenta-hola">
+            <span class="cuenta-ini" id="cuentaIni" aria-hidden="true"></span>
+            <div><h3 id="cuentaNombre"></h3><p id="cuentaTel"></p></div>
+            <button type="button" class="btn btn-line btn-sm" id="cuentaSalir">Salir</button>
+          </div>
+
+          <div class="avisos-box" id="avisosBox"></div>
+
+          <h4 class="cuenta-sub">Tus próximas citas</h4>
+          <ul class="mis-citas" id="misCitas"></ul>
+          <a class="btn btn-red" href="#reserva">Reservar cita</a>
+        </div>
+      </div>
+    </section>
+
     <!-- Visítanos -->
     <section class="visit" id="visitanos" aria-labelledby="visit-t">
       <div class="wrap">
@@ -326,7 +380,7 @@
     <a href="#precios" data-tab="precios"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12 12 20 4 12V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg><span>Precios</span></a>
     <a href="#reserva" data-tab="reserva" class="tab-main"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg><span>Reservar</span></a>
     <a href="#tienda" data-tab="tienda"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Tienda</span><b class="tab-badge" id="tabCart" hidden>0</b></a>
-    <a href="#visitanos" data-tab="visitanos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Visítanos</span></a>
+    <a href="#cuenta" data-tab="cuenta"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Cuenta</span><b class="tab-badge tab-dot" id="tabCuenta" hidden></b></a>
   </nav>
 
   <script src="js/config.js"></script>
@@ -335,6 +389,8 @@
   <script src="js/app.js"></script>
   <script src="js/tienda-ui.js"></script>
   <script src="js/pwa.js"></script>
+  <script src="js/avisos.js"></script>
+  <script src="js/cuenta.js"></script>
   <script src="js/pantallas.js"></script>
 </body>
 </html>

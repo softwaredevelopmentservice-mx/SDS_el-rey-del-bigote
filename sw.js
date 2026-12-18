@@ -3,11 +3,11 @@
    - CSS, JS, imágenes y fuentes: primero la copia guardada, y se actualiza por detrás.
    - La API (otro dominio) nunca se guarda: citas, pedidos y piezas siempre van en vivo.
    Al cambiar archivos del sitio, sube VERSION para que los celulares tomen lo nuevo. */
-const VERSION = "rdb-2026-12-18";
+const VERSION = "rdb-2026-12-18b";
 const BASE = [
   "./", "index.html", "admin.html", "css/styles.css", "css/admin.css",
-  "js/config.js", "js/negocio.js", "js/tienda.js", "js/app.js", "js/tienda-ui.js", "js/pantallas.js", "js/pwa.js",
-  "js/admin.js", "js/admin-tienda.js", "assets/logo.svg", "assets/icono.svg", "assets/app-192.png", "assets/panel-192.png",
+  "js/config.js", "js/negocio.js", "js/tienda.js", "js/app.js", "js/tienda-ui.js", "js/pantallas.js", "js/pwa.js", "js/avisos.js", "js/cuenta.js",
+  "js/admin.js", "js/admin-tienda.js", "js/admin-clientes.js", "assets/logo.svg", "assets/icono.svg", "assets/app-192.png", "assets/panel-192.png", "assets/badge-96.png",
 ];
 
 self.addEventListener("install", (e) => {
@@ -44,5 +44,31 @@ self.addEventListener("fetch", (e) => {
       return res;
     }).catch(() => guardada);
     return guardada || red;
+  }));
+});
+
+/* ---------- avisos push ---------- */
+self.addEventListener("push", (e) => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch (err) { m = { cuerpo: e.data && e.data.text() }; }
+  const titulo = m.titulo || m.negocio || "El Rey del Bigote";
+  e.waitUntil(self.registration.showNotification(titulo, {
+    body: m.cuerpo || "",
+    icon: (m.url || "").startsWith("/admin") ? "assets/panel-192.png" : "assets/app-192.png",
+    badge: "assets/badge-96.png",
+    tag: m.tag || undefined,
+    renotify: !!m.tag,
+    data: { url: m.url || "/" },
+  }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const destino = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin);
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ventanas) => {
+    const mismaApp = (u) => new URL(u).pathname.startsWith("/admin") === destino.pathname.startsWith("/admin");
+    const v = ventanas.find((w) => mismaApp(w.url));
+    if (v) return v.focus().then((w) => (w && "navigate" in w ? w.navigate(destino.href) : w));
+    return self.clients.openWindow(destino.href);
   }));
 });

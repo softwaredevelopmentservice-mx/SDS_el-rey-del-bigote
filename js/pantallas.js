@@ -6,11 +6,11 @@
 
   // pantalla -> secciones que muestra (en orden)
   const PANTALLAS = {
-    inicio: ["inicio", "promos", "lando"],
+    inicio: ["inicio", "promos", "lando", "visitanos"],
     precios: ["precios"],
     reserva: ["reserva"],
     tienda: ["tienda"],
-    visitanos: ["visitanos"],
+    cuenta: ["cuenta"],
   };
   const seccionA = {};
   Object.entries(PANTALLAS).forEach(([p, ids]) => ids.forEach((id) => { seccionA[id] = p; }));
@@ -23,10 +23,10 @@
 
   const enModoApp = () => consulta.matches || raiz.classList.contains("instalada");
 
-  // Marca cada sección con su pantalla; el pie va con "Visítanos".
+  // Marca cada sección con su pantalla; el pie va al final de Inicio.
   Object.entries(seccionA).forEach(([id, p]) => { const el = document.getElementById(id); if (el) el.dataset.pantalla = p; });
   const pie = document.querySelector(".foot");
-  if (pie) pie.dataset.pantalla = "visitanos";
+  if (pie) pie.dataset.pantalla = "inicio";
   const cinta = document.querySelector(".ticker");
   if (cinta) cinta.dataset.pantalla = "inicio";
 
@@ -71,8 +71,19 @@
     const on = enModoApp();
     raiz.classList.toggle("modo-app", on);
     if (on) { actual = ""; mostrar(location.hash, { animar: false }); }
-    else { document.querySelectorAll(".pantalla-on").forEach((el) => el.classList.remove("pantalla-on")); delete raiz.dataset.vista; }
+    else { document.querySelectorAll(".pantalla-on").forEach((el) => el.classList.remove("pantalla-on")); delete raiz.dataset.vista; raiz.classList.remove("cabecera-oculta"); }
   }
+
+  /* En Inicio el encabezado se esconde mientras se ve el título grande, y aparece al bajar. */
+  let pendiente = false;
+  function cabecera() {
+    pendiente = false;
+    const titulo = document.querySelector(".hero h1");
+    const umbral = titulo ? titulo.getBoundingClientRect().bottom + window.scrollY - 60 : 160;
+    raiz.classList.toggle("cabecera-oculta", raiz.classList.contains("modo-app") && actual === "inicio" && window.scrollY < umbral);
+  }
+  window.addEventListener("scroll", () => { if (!pendiente) { pendiente = true; requestAnimationFrame(cabecera); } }, { passive: true });
+  document.addEventListener("pantalla", cabecera);
 
   window.addEventListener("hashchange", () => mostrar(location.hash));
   // Enlaces a la misma pantalla en la que ya estás (ej. "Reservar" estando en Reservar): vuelve arriba.

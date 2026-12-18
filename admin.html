@@ -93,6 +93,19 @@
 
       <div id="setBody"></div>
 
+      <!-- Avisos y clientes (js/admin-clientes.js): no dependen de "Guardar cambios" -->
+      <section class="set-card" id="avisosPanel">
+        <h2>Avisos en este teléfono</h2>
+        <p class="set-note">Te llega una notificación por cada cita o pedido nuevo. En iPhone, primero instala el panel en tu pantalla de inicio.</p>
+        <div class="avisos-acc" id="avisosAcc"></div>
+        <p class="sync" id="avisosMsg" aria-live="polite"></p>
+      </section>
+      <section class="set-card" id="clientesPanel">
+        <h2>Clientes registrados <span class="cnt" id="clientesN"></span></h2>
+        <p class="set-note">Los que crearon su cuenta en el sitio. Con avisos activos les llega el recordatorio un día antes y, si vienen siempre el mismo día, cuando su horario está libre.</p>
+        <ul class="clientes-lista" id="clientesLista"></ul>
+      </section>
+
       <div class="set-foot">
         <p class="err" id="setErr" role="alert"></p>
         <button type="button" class="btn btn-red btn-lg" id="setSave">Guardar cambios</button>
@@ -243,6 +256,8 @@
   <script src="js/tienda.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/admin-tienda.js"></script>
+  <script src="js/avisos.js"></script>
+  <script src="js/admin-clientes.js"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

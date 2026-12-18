@@ -530,7 +530,19 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 .modo-app [data-pantalla]:not(.pantalla-on) { display: none !important; }
 .modo-app .nav-in .btn { display: none; }                      /* "Reservar cita" ya está en la barra */
 .modo-app .nav-in { height: 56px; }
-.modo-app .nav { view-transition-name: cabecera; }
+/* Encabezado fijo que respeta la barra de estado del iPhone (status bar translúcida en la app instalada).
+   En Inicio se esconde mientras se ve el título grande y aparece al bajar (js/pantallas.js pone .cabecera-oculta). */
+.modo-app body::before { z-index: 31; }
+.modo-app .nav {
+  position: fixed; top: 0; left: 0; right: 0; padding-top: env(safe-area-inset-top, 0px);
+  view-transition-name: cabecera; transition: transform .4s var(--ease), opacity .3s var(--ease);
+}
+.modo-app.cabecera-oculta .nav { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+.modo-app main { padding-top: calc(56px + 3px + env(safe-area-inset-top, 0px)); }
+.modo-app[data-vista="inicio"] main { padding-top: env(safe-area-inset-top, 0px); }
+.modo-app .brand { font-size: 1.15rem; }
+.modo-app .brand img { width: 36px; }
+.modo-app .brand span { display: inline; }
 .modo-app main > section:not(.hero) { padding-top: 32px; padding-bottom: 44px; }
 .modo-app .booking { scroll-margin-top: 0; }
 .modo-app .foot { padding-bottom: 28px; }
@@ -591,3 +603,114 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
+
+/* ---------- Promos compactas en el celular: fila que se desliza ---------- */
+@media (max-width: 760px) {
+  .promos { padding-block: 28px 20px; }
+  .promos .h2 { font-size: clamp(1.9rem, 8vw, 2.4rem); }
+  .promos .lead { margin-bottom: 16px; font-size: .9375rem; }
+  .promo-list {
+    display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    margin: 0 calc(-1 * var(--gutter)); padding: 4px var(--gutter) 10px; scrollbar-width: none;
+  }
+  .promo-list::-webkit-scrollbar { display: none; }
+  .promo { flex: 0 0 148px; min-height: 0; gap: 6px; padding: 14px 14px 16px; scroll-snap-align: start; }
+  .promo:hover { transform: none; }
+  .promo-day { font-size: 2.1rem; }
+  .promo-icon { width: 30px; height: 30px; margin-top: 4px; }
+  .promo-title { font-size: 1.15rem; }
+  .promo-text { font-size: .8125rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .promo-tag { top: 14px; right: 12px; padding: 3px 8px; font-size: .6875rem; }
+  .promo.is-today::before { height: 5px; }
+  .reveal-on .promo[data-reveal] { transform: none; }
+}
+
+/* ---------- Tienda: tarjetas más limpias y ficha del producto ---------- */
+.prod { position: relative; }
+.prod-ver { position: absolute; inset: 0; z-index: 1; border: 0; background: transparent; cursor: pointer; border-radius: inherit; }
+.prod-ver:focus-visible { outline: 2px solid var(--gold-l); outline-offset: -2px; }
+.prod-ctl { position: relative; z-index: 2; }               /* los botones quedan encima del área que abre la ficha */
+.prod-foot { flex-wrap: nowrap; }
+.add-round { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 0; background: var(--gold); color: var(--on-gold); cursor: pointer; transition: transform .25s var(--ease), background-color .2s; }
+.add-round:hover { background: var(--gold-l); }
+.add-round:active { transform: scale(.9); }
+.prod-promo { font-size: .75rem; padding: 4px 8px; align-self: flex-start; }
+@media (max-width: 560px) {
+  .prod-foot { flex-direction: row; align-items: flex-end; }
+  .prod-ctl .stepper { width: auto; }
+  .prod-ctl .stepper button { width: 32px; }
+  .prod-price { font-size: 1.5rem; }
+  .prod-name { font-size: 1.1rem; }
+}
+.modo-app .shop-cats { position: sticky; top: calc(59px + env(safe-area-inset-top, 0px)); z-index: 20; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)) 16px; padding: 10px var(--gutter); background: var(--ink); }
+.modo-app .shop-cats::-webkit-scrollbar { display: none; }
+.modo-app .chip { flex: none; min-height: 36px; padding: 0 16px; font-size: .875rem; }
+.modo-app .shop .lead { font-size: .9375rem; }
+
+.ficha { position: fixed; inset: 0; z-index: 95; display: grid; align-items: center; justify-items: center; padding: 20px; background: rgba(8,9,11,.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade .25s both; }
+.ficha[hidden] { display: none; }
+.ficha-card { position: relative; width: min(440px, 100%); max-height: 92vh; overflow-y: auto; border-radius: 16px; background: var(--ink-3); border: 1px solid var(--line); animation: cardIn .4s var(--ease) both; }
+.ficha-card:focus { outline: none; }
+.ficha-card .cart-x { z-index: 2; background: rgba(14,15,18,.7); }
+.ficha-img { position: relative; aspect-ratio: 4 / 3; max-height: 42vh; width: 100%; background: #17161a; overflow: hidden; }
+.ficha-img > img { width: 100%; height: 100%; object-fit: cover; }
+.ficha-body { padding: 18px 20px 4px; display: flex; flex-direction: column; gap: 8px; }
+.ficha-body h2 { margin: 0; font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: 2rem; line-height: .95; }
+.ficha-precio { margin: 0; font-family: var(--f-display); font-weight: 900; font-size: 2.2rem; line-height: 1; }
+.ficha-precio s { font-family: var(--f-body); font-size: 1rem; font-weight: 600; color: var(--mute); margin-right: 8px; text-decoration-color: var(--danger); }
+.ficha-desc { margin: 0; color: var(--white); opacity: .85; line-height: 1.5; }
+.ficha-nota { margin: 4px 0 0; color: var(--mute); font-size: .8125rem; }
+.ficha-ctl { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 8px; padding: 14px 20px calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--ink-3); }
+.ficha-ctl .btn { width: 100%; }
+.ficha-ctl .stepper { align-self: center; min-height: 48px; }
+.ficha-ctl .stepper button { width: 52px; height: 46px; }
+@media (max-width: 640px) {
+  .ficha { align-items: end; padding: 0; }
+  .ficha-card { width: 100%; max-height: 90vh; border-radius: 18px 18px 0 0; border-bottom: 0; animation-name: sheetUp; }
+}
+
+/* ---------- Mi cuenta ---------- */
+.cuenta { padding-block: clamp(72px, 10vw, 128px); }
+.cuenta-in { display: grid; gap: 28px; grid-template-columns: 1fr; max-width: 980px; }
+@media (min-width: 900px) { .cuenta-in { grid-template-columns: .9fr 1.1fr; align-items: start; } }
+.cuenta-intro .lead { margin-bottom: 0; }
+.cuenta-card { padding: clamp(18px, 3vw, 28px); border-radius: 16px; background: var(--ink-2); border: 1px solid var(--line); }
+.cuenta-card[hidden] { display: none; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 22px; border-radius: 999px; background: var(--ink-3); border: 1px solid var(--line); }
+.seg button { min-height: 42px; border: 0; border-radius: 999px; background: transparent; color: var(--mute); font: inherit; font-weight: 700; cursor: pointer; transition: background-color .25s var(--ease), color .25s; }
+.seg button[aria-selected="true"] { background: var(--gold); color: var(--on-gold); }
+.cuenta-form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 420px) { .cuenta-form .row2 { grid-template-columns: 1fr; gap: 0; } }
+.cuenta-form .field { margin-bottom: 14px; }
+.cuenta-form input[type="date"] { color-scheme: dark; min-width: 0; width: 100%; }
+.cuenta-form .btn { width: 100%; margin-top: 4px; }
+.cuenta-form .err { min-height: 1.2em; margin: 0 0 10px; color: #f06a6f; font-size: .9rem; font-weight: 600; }
+.cuenta-nota { margin: 14px 0 0; color: var(--mute); font-size: .875rem; text-align: center; }
+.cuenta-hola { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.cuenta-hola > div { flex: 1; min-width: 0; }
+.cuenta-hola h3 { margin: 0; font-family: var(--f-display); font-weight: 900; font-size: 1.6rem; text-transform: uppercase; line-height: 1; }
+.cuenta-hola p { margin: 4px 0 0; color: var(--mute); font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cuenta-ini { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: var(--on-gold); font-family: var(--f-display); font-weight: 900; font-size: 1.3rem; text-transform: uppercase; }
+.avisos-box { display: flex; flex-direction: column; gap: 12px; padding: 16px; margin-bottom: 22px; border-radius: 12px; background: var(--ink-3); border: 1px solid var(--line); }
+.avisos-on { display: flex; gap: 12px; align-items: flex-start; }
+.avisos-on p { margin: 2px 0 0; color: var(--mute); font-size: .875rem; line-height: 1.4; }
+.avisos-ico { width: 36px; height: 36px; flex: none; border-radius: 50%; background: rgba(217,178,74,.14); position: relative; }
+.avisos-ico::before { content: ""; position: absolute; inset: 9px; background: var(--gold); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/%3E%3Cpath d='M10.3 21a1.94 1.94 0 0 0 3.4 0'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/%3E%3Cpath d='M10.3 21a1.94 1.94 0 0 0 3.4 0'/%3E%3C/svg%3E") center / contain no-repeat; }
+.avisos-ico.on { background: var(--gold); }
+.avisos-ico.on::before { background: var(--on-gold); }
+.avisos-box .btn { align-self: flex-start; }
+.avisos-msg { margin: 0; color: var(--gold-l); font-size: .875rem; font-weight: 600; }
+.avisos-msg:empty { display: none; }
+.cuenta-sub { margin: 0 0 10px; font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.mis-citas { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+.mis-citas li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 14px; border-radius: 10px; background: var(--ink-3); border: 1px solid var(--line); }
+.mis-citas .mc-dia { font-weight: 700; text-transform: capitalize; }
+.mis-citas strong { font-family: var(--f-display); font-weight: 900; font-size: 1.25rem; grid-row: span 2; align-self: center; }
+.mis-citas small { color: var(--mute); }
+.mis-citas .mc-vacia { display: block; color: var(--mute); }
+.tab-dot { min-width: 9px !important; width: 9px; height: 9px; padding: 0 !important; font-size: 0; }
+.modo-app .cuenta { padding-top: 24px; }
+.modo-app .cuenta .h2 { font-size: 2.2rem; }
+.modo-app .cuenta .lead { font-size: .9375rem; }
+.cuenta-in > * { min-width: 0; }
+.cuenta-form .row2 > * { min-width: 0; } .cuenta-form input { width: 100%; min-width: 0; }
