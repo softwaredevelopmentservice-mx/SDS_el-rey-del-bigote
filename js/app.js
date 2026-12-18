@@ -18,10 +18,41 @@
     const [y, m, d] = enlace.get("fecha").split("-").map(Number);
     state.date = new Date(y, m - 1, d);
   }
-  // Desde la confirmación rápida (js/cuenta.js): "otra hora" deja el día; "otro día" no deja nada.
+  /* Desde la confirmación rápida (js/cuenta.js): carga la reserva con su cita de siempre ya armada.
+     servicio es el texto guardado en la cita ("Corte de adulto, clásico + barba"); de ahí se sacan
+     servicio, estilo y barba. paso 1 = cambiar servicio, paso 2 = elegir día/hora. */
+  function servicioDesdeTexto(txt) {
+    const t = String(txt || "").toLowerCase();
+    let who = null, largo = 0;
+    Object.entries(C.servicios).forEach(([id, s]) => {
+      const n = s.nombre.toLowerCase();
+      if (t.startsWith(n) && n.length > largo) { who = id; largo = n.length; }
+    });
+    if (!who) return null;
+    const resto = t.slice(largo);
+    const style = (C.servicios[who].estilos || []).find((e) => C.estilos[e] && resto.includes(C.estilos[e].nombre.toLowerCase())) || null;
+    return { who, style, beard: /\+\s*barba/.test(resto) };
+  }
   window.RESERVA = {
-    soloDia() { horaPedida = null; state.time = null; },
-    sinDia() { horaPedida = null; state.time = null; state.date = null; },
+    cargar({ barbero, servicio, fecha, hora, paso }) {
+      if (barbero && C.barberos.some((b) => b.id === barbero) && state.barber !== barbero) selectBarber(barbero);
+      const sv = servicioDesdeTexto(servicio);
+      if (sv) {
+        state.beard = sv.beard && !!C.servicios[sv.who].barba;
+        $("#beard").checked = state.beard;
+        selectWho(sv.who, sv.style);
+      }
+      state.time = null;
+      horaPedida = /^\d{2}:\d{2}$/.test(hora || "") ? hora : null;
+      if (fecha && /^\d{4}-\d{2}-\d{2}$/.test(fecha)) { const [y, m, d] = fecha.split("-").map(Number); state.date = new Date(y, m - 1, d); }
+      else state.date = null;
+      renderDays(); renderPromoHint();
+      const listo = state.barber && state.who;
+      goStep(listo ? paso : 1, false);
+      if (!listo || paso === 1) renderSlots();
+      updateTicket(true);
+      return !!sv;
+    },
   };
 
   /* ---------- utilidades ---------- */
@@ -301,11 +332,11 @@
     if (horaPedida && !state.time) {
       const pedido = box.querySelector(`.slot[data-time="${horaPedida}"]:not([disabled])`);
       if (pedido) { state.time = horaPedida; pedido.setAttribute("aria-checked", "true"); }
-      horaPedida = null;
     }
     if (state.time && box.querySelector(`.slot[data-time="${state.time}"][aria-checked="true"]`)) $("#toStep3").disabled = false;
     $$(".slot:not([disabled])", box).forEach((btn) => btn.addEventListener("click", () => {
       state.time = btn.dataset.time;
+      horaPedida = null; // ya eligió a mano
       $$(".slot", box).forEach((x) => x.setAttribute("aria-checked", String(x === btn)));
       $("#toStep3").disabled = false;
       updateTicket();

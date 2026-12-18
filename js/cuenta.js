@@ -340,12 +340,18 @@
     const d = document.createElement("div");
     d.className = "guia rapida";
     const cerrar = () => { d.remove(); document.body.style.overflow = ""; };
+    const c = v.cita;
+    // otra hora: mismo servicio y día, elige hora · otro día: mismo servicio, elige día y hora ·
+    // cambiar servicio: mismo día y hora (si caben), elige servicio
     const ir = (modo) => {
       cerrar();
-      if (window.RESERVA) window.RESERVA[modo]();
       location.hash = "#reserva";
+      if (!window.RESERVA) return;
+      const datos = { barbero: c.barbero, servicio: c.servicio };
+      if (modo === "hora") window.RESERVA.cargar(Object.assign(datos, { fecha: c.fecha, paso: 2 }));
+      else if (modo === "dia") window.RESERVA.cargar(Object.assign(datos, { paso: 2 }));
+      else window.RESERVA.cargar(Object.assign(datos, { fecha: c.fecha, hora: c.hora, paso: 1 }));
     };
-    const c = v.cita;
     const cuando = `${fechaLarga(c.fecha)} · ${fmt12(c.hora)}`;
     const tarjeta = `<div class="rapida-cita">
         <span class="rapida-dia">${esc(cuando)}</span>
@@ -359,19 +365,20 @@
          <button type="button" class="btn btn-red btn-lg" data-r="si">Sí, apártala</button>
          <div class="rapida-otras"><button type="button" class="btn btn-line" data-r="hora">Prefiero otra hora</button>
          <button type="button" class="btn btn-line" data-r="dia">Prefiero otro día</button></div>
+         <button type="button" class="rapida-cambiar" data-r="servicio">Cambiar servicio (solo barba, otro corte…)</button>
          <p class="guia-nota" data-msg></p>`
       : `<h2 id="rapT">Ese horario ya lo ganaron</h2>${tarjeta}
          <p>Elige otra hora ese día o cambia de día.</p>
          <div class="rapida-otras"><button type="button" class="btn btn-red" data-r="hora">Ver otras horas</button>
-         <button type="button" class="btn btn-line" data-r="dia">Otro día</button></div>`);
+         <button type="button" class="btn btn-line" data-r="dia">Otro día</button></div>
+         <button type="button" class="rapida-cambiar" data-r="servicio">Cambiar servicio</button>`);
     document.body.appendChild(d);
     document.body.style.overflow = "hidden";
     d.addEventListener("click", async (e) => {
       if (e.target === d) return cerrar();
       const b = e.target.closest("[data-r]");
       if (!b) return;
-      if (b.dataset.r === "hora") return ir("soloDia");
-      if (b.dataset.r === "dia") return ir("sinDia");
+      if (b.dataset.r === "hora" || b.dataset.r === "dia" || b.dataset.r === "servicio") return ir(b.dataset.r);
       if (b.dataset.r === "listo") { cerrar(); location.hash = "#cuenta"; return; }
       b.disabled = true; b.textContent = "Apartando…";
       try {

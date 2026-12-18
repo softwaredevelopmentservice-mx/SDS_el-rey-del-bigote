@@ -791,3 +791,4 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 .rapida-otras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .rapida-otras .btn { width: 100%; margin: 0 !important; }
 .rapida .guia-card > p { color: var(--mute); }
+.rapida-cambiar { display: block; width: 100%; margin-top: 12px; padding: 10px; border: 0; background: none; color: var(--gold-l); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
