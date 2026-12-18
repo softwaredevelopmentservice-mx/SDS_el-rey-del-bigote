@@ -331,7 +331,7 @@
     const q = new URLSearchParams(location.search);
     if (q.get("rutina") !== "1") return;
     const fecha = q.get("fecha"), hora = q.get("hora");
-    const ejemplo = q.get("ejemplo") === "1" ? "1" : undefined; // aviso de prueba: datos del ejemplo, no aparta nada
+    const ejemplo = q.get("ejemplo") === "1" ? "1" : undefined; // aviso de prueba: usa los datos del ejemplo
     // se limpia el enlace para que al recargar no vuelva a salir (fecha y hora siguen en la reserva)
     history.replaceState(history.state, "", location.pathname + location.hash);
     if (!sesion || !fecha || !hora) return;
@@ -359,7 +359,6 @@
          <button type="button" class="btn btn-red btn-lg" data-r="si">Sí, apártala</button>
          <div class="rapida-otras"><button type="button" class="btn btn-line" data-r="hora">Prefiero otra hora</button>
          <button type="button" class="btn btn-line" data-r="dia">Prefiero otro día</button></div>
-         ${ejemplo ? `<p class="guia-nota">Aviso de prueba: no se apartará nada de verdad.</p>` : ""}
          <p class="guia-nota" data-msg></p>`
       : `<h2 id="rapT">Ese horario ya lo ganaron</h2>${tarjeta}
          <p>Elige otra hora ese día o cambia de día.</p>
@@ -377,15 +376,11 @@
       b.disabled = true; b.textContent = "Apartando…";
       try {
         const r = await api("rutinaApartar", { fecha, hora, ejemplo });
-        if (r.prueba) {
-          card(`<h2 id="rapT">¡Así se vería!</h2>${tarjeta}
-            <p>Era un aviso de prueba: no se apartó ninguna cita. Con un aviso real, aquí queda apartada y a Lando le llega el aviso.</p>
-            <button type="button" class="btn btn-red btn-lg" data-r="listo">Entendido</button>`);
-          return;
-        }
+
         const nom = barbero(c.barbero);
         const wa = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(`Hola ${nom}, soy ${sesion.cliente.nombre} ${sesion.cliente.apellidos}. Aparté mi cita de siempre: ${cuando}, ${c.servicio}.`)}`;
         card(`<h2 id="rapT">¡Listo, te esperamos!</h2>${tarjeta}
+
           <a class="btn btn-red btn-lg" href="${wa}" target="_blank" rel="noopener">Avisar por WhatsApp</a>
           <button type="button" class="btn btn-line" data-r="listo">Ver mis citas</button>`);
         refrescar();
