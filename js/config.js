@@ -15,7 +15,7 @@ window.BARBERIA = {
   // API de la plataforma SDS (Cloudflare Workers + D1): https://<worker>/v1/n/<slug-del-negocio>.
   // Mientras esté vacío, el sitio funciona en modo demo y guarda todo en el navegador.
   // Antes (hasta dic 2026) era el Web App de Google Apps Script; apps-script/ queda solo como referencia.
-  apiUrl: "https://sds-plataforma.PENDIENTE.workers.dev/v1/n/el-rey-del-bigote", // cambiar PENDIENTE al desplegar
+  apiUrl: "https://sds-plataforma.sds-site.workers.dev/v1/n/el-rey-del-bigote",
 
   // Barberos. Para agregar otro, copia un bloque y cambia los datos.
   // Si hay más de uno, el cliente podrá elegir con quién en la reserva.
