@@ -221,5 +221,48 @@
   }
   pintar();
 
+  /* ---------- jalar hacia abajo para actualizar (solo en la app instalada) ----------
+     iPhone no lo trae en las apps instaladas desde un sitio. Arriba de todo, jalar ~80px y soltar:
+     busca versión nueva y recarga. No se activa con una ventana abierta ni al deslizar de lado. */
+  function jalarParaActualizar() {
+    if (!instalada() || !("ontouchstart" in window)) return;
+    const UMBRAL = 80;
+    const ind = document.createElement("div");
+    ind.className = "jalar";
+    ind.setAttribute("aria-hidden", "true");
+    ind.innerHTML = `<img src="assets/logo.svg" alt="">`;
+    document.body.appendChild(ind);
+    let y0 = null, x0 = 0, dy = 0, activo = false;
+    const bloqueado = () => document.body.style.overflow === "hidden" || document.querySelector(".guia:not([hidden]), .ficha:not([hidden])");
+    window.addEventListener("touchstart", (e) => {
+      if (window.scrollY > 0 || bloqueado() || e.touches.length !== 1) { y0 = null; return; }
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; activo = false;
+    }, { passive: true });
+    window.addEventListener("touchmove", (e) => {
+      if (y0 === null) return;
+      const t = e.touches[0];
+      dy = t.clientY - y0;
+      if (!activo && (Math.abs(t.clientX - x0) > Math.abs(dy) || dy < 8 || window.scrollY > 0)) { if (dy < 0) y0 = null; return; }
+      activo = true;
+      const d = Math.min(dy * 0.5, UMBRAL + 20);
+      ind.style.transform = `translate(-50%, ${d}px) rotate(${d * 3}deg)`;
+      ind.style.opacity = String(Math.min(1, d / UMBRAL));
+      ind.classList.toggle("listo", d >= UMBRAL * 0.9);
+    }, { passive: true });
+    window.addEventListener("touchend", async () => {
+      if (y0 === null || !activo) { y0 = null; return; }
+      y0 = null;
+      if (!ind.classList.contains("listo")) { ind.style.transform = ""; ind.style.opacity = "0"; return; }
+      ind.classList.add("girando");
+      ind.style.transform = "translate(-50%, 70px)";
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) await Promise.race([reg.update(), new Promise((r) => setTimeout(r, 2500))]);
+      } catch (err) { /* sin internet: igual recarga */ }
+      location.reload();
+    });
+  }
+  jalarParaActualizar();
+
   window.PWA = { instalada, instalar, esSafari };
 })();

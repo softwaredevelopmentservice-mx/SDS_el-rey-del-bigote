@@ -771,3 +771,10 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 .fecha3 select[aria-invalid="true"] { border-color: #f06a6f; }
 .ejemplos { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--line); }
 .ejemplos small { width: 100%; color: var(--mute); font-size: .8rem; }
+
+/* Jalar para actualizar (app instalada) */
+.jalar { position: fixed; z-index: 200; top: calc(env(safe-area-inset-top, 0px) - 44px); left: 50%; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--ink-3); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(0,0,0,.45); opacity: 0; transform: translate(-50%, 0); transition: opacity .2s, transform .25s var(--ease); pointer-events: none; }
+.jalar img { width: 26px; }
+.jalar.listo { border-color: var(--gold); }
+.jalar.girando img { animation: girar .8s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
