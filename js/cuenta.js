@@ -96,7 +96,7 @@
       await refrescar();
       // Si ya había dado permiso de avisos (p. ej. en la bienvenida), quedan ligados a su cuenta y le llega la prueba.
       const sub = window.AVISOS && await window.AVISOS.actual();
-      if (sub) { await api("suscribir", { sub }).catch(() => {}); api("probar").catch(() => {}); datos.avisos = Math.max(1, datos.avisos); pintarAvisos(); }
+      if (sub) { await api("suscribir", { sub }).catch(() => {}); api("probar", { motivo: op }).catch(() => {}); datos.avisos = Math.max(1, datos.avisos); pintarAvisos(); }
       document.dispatchEvent(new CustomEvent("cuenta"));
     } catch (e) {
       const m = {
