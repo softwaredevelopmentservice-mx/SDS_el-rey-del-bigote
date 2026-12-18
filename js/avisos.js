@@ -18,7 +18,8 @@
   }
 
   function bytes(b64u) {
-    const t = b64u.replace(/-/g, "+").replace(/_/g, "/");
+    // Se ignora cualquier cosa que no sea base64url (espacios, comillas…) para no tronar en atob.
+    const t = String(b64u || "").replace(/^\s*[A-Z_]+\s*=\s*/, "").replace(/[^A-Za-z0-9_-]/g, "").replace(/-/g, "+").replace(/_/g, "/");
     const bin = atob(t + "===".slice((t.length + 3) % 4));
     return Uint8Array.from(bin, (c) => c.charCodeAt(0));
   }
