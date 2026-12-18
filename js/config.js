@@ -12,9 +12,10 @@ window.BARBERIA = {
   // EJEMPLO: número de prueba; cambiar por el de la barbería.
   whatsapp: "527861021588",
 
-  // URL del Web App de Google Apps Script (paso 2 del proyecto).
-  // Mientras esté vacío, el sitio funciona en modo demo y guarda las citas en el navegador.
-  apiUrl: "https://script.google.com/macros/s/AKfycbw2Lq2Y39nuuI48ZbrVuXqhcUUyUcJDu1SbUJ0hs8tV43uJAbhmW0dFGfV7bbRtDPWVXA/exec",
+  // API de la plataforma SDS (Cloudflare Workers + D1): https://<worker>/v1/n/<slug-del-negocio>.
+  // Mientras esté vacío, el sitio funciona en modo demo y guarda todo en el navegador.
+  // Antes (hasta dic 2026) era el Web App de Google Apps Script; apps-script/ queda solo como referencia.
+  apiUrl: "https://sds-plataforma.PENDIENTE.workers.dev/v1/n/el-rey-del-bigote", // cambiar PENDIENTE al desplegar
 
   // Barberos. Para agregar otro, copia un bloque y cambia los datos.
   // Si hay más de uno, el cliente podrá elegir con quién en la reserva.

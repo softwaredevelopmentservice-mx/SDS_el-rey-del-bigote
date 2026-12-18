@@ -13,10 +13,12 @@
   const DEMO_PIN = "1234";
   const DEMO_KEY = "rdb-admin-demo";
   const DEMO_CFG = "rdb-admin-demo-config";
-  const SESSION_KEY = "rdb-admin-pin";
+  // El navegador guarda un token de sesión (30 días), nunca el PIN.
+  const SESSION_KEY = "rdb-admin-sesion";
+  const PIN_VIEJO_KEY = "rdb-admin-pin"; // versiones anteriores guardaban el PIN aquí: se borra al cargar
   const VER_DIAS = 8;
 
-  const state = { pin: "", citas: [], dia: null, showCancel: false, sheet: null, loading: false };
+  const state = { token: "", citas: [], dia: null, showCancel: false, sheet: null, loading: false };
 
   /* ---------- utilidades ---------- */
   const loading = (txt) => `<div class="loader" role="status"><span class="loader-pole" aria-hidden="true"><img src="assets/logo.svg" alt=""></span><span>${txt}</span></div>`;
@@ -33,10 +35,11 @@
   const firstName = (n) => String(n || "").trim().split(/\s+/)[0] || "";
   const barberName = (id) => (C.barberos.find((b) => b.id === id) || C.barberos[0] || { nombre: "" }).nombre;
   const waLink = (tel, text) => `https://wa.me/52${String(tel).replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(text)}`;
+  // La sesión dura 30 días aunque se cierre el navegador (o la app instalada). Solo guarda el token.
   const store = {
-    get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
-    set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } },
-    del(k) { try { sessionStorage.removeItem(k); } catch (e) { /* sin almacenamiento */ } },
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } },
+    del(k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) { /* sin almacenamiento */ } },
   };
 
   /* ---------- modo demo: citas de ejemplo guardadas en este navegador ---------- */
@@ -81,12 +84,12 @@
 
   function demoApi(op, p) {
     const list = demoLoad();
-    if (p.pin !== DEMO_PIN) return { ok: false, error: "pin" };
+    if (op === "login" ? p.pin !== DEMO_PIN : p.token !== "demo") return { ok: false, error: "pin" };
     const find = (id) => list.find((c) => c.id === id);
     const busy = (fecha, barbero, excepto) => list.filter((c) => c.fecha === fecha && c.barbero === barbero && c.estado !== "Cancelada" && c.id !== excepto)
       .map((c) => ({ hora: c.hora, minutos: c.minutos }));
     switch (op) {
-      case "login": return { ok: true };
+      case "login": return { ok: true, token: "demo" };
       case "citas": return { ok: true, citas: list.filter((c) => c.fecha >= p.desde && c.fecha <= p.hasta).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)) };
       case "ocupados": return { ok: true, ocupados: busy(p.fecha, p.barbero, p.excepto) };
       case "estado": { const c = find(p.id); if (!c) return { ok: false, error: "no-existe" }; c.estado = p.estado; demoSave(); return { ok: true, cita: c }; }
@@ -120,7 +123,7 @@
 
   /* ---------- API ---------- */
   async function api(op, payload = {}) {
-    const body = Object.assign({ action: "admin", pin: state.pin, op }, payload);
+    const body = Object.assign({ action: "admin", op, token: state.token }, payload);
     if (DEMO) { await new Promise((r) => setTimeout(r, 250)); return demoApi(op, JSON.parse(JSON.stringify(body))); }
     const res = await fetch(C.apiUrl, { method: "POST", body: JSON.stringify(body) });
     return res.json();
@@ -130,26 +133,28 @@
     pin: "Ese PIN no es correcto.",
     bloqueado: "Demasiados intentos. Espera 10 minutos y vuelve a probar.",
     ocupado: "Ese horario ya está ocupado. Elige otro.",
-    "no-existe": "Esa cita ya no existe en la hoja. Actualiza la lista.",
+    "no-existe": "Eso ya no existe. Actualiza la lista.",
+    negocio: "Este negocio no está activo en la plataforma. Avísale a SDS.",
+    servidor: "Algo falló de nuestro lado. Inténtalo en un momento.",
     datos: "Faltan datos para hacer el cambio.",
     agotado: "Ya no alcanzan las piezas para eso.",
     grande: "La foto pesa demasiado. Prueba con otra.",
   };
-  const errText = (e) => ERRORES[e] || "No se pudo conectar con la hoja. Revisa tu internet e inténtalo otra vez.";
+  const errText = (e) => ERRORES[e] || "No se pudo conectar. Revisa tu internet e inténtalo otra vez.";
 
   /* ---------- entrada ---------- */
   async function login(pin, silent) {
     const btn = $("#loginBtn");
     btn.disabled = true; btn.textContent = "Entrando…";
     $("#pinErr").textContent = "";
-    state.pin = pin;
     try {
-      const r = await api("login");
-      if (!r.ok) throw new Error(r.error);
-      store.set(SESSION_KEY, pin);
+      const r = await api("login", { pin, token: "" });
+      if (!r.ok || !r.token) throw new Error(r.error || "pin");
+      state.token = r.token;
+      store.set(SESSION_KEY, r.token);
       showApp();
     } catch (e) {
-      state.pin = "";
+      state.token = "";
       store.del(SESSION_KEY);
       if (!silent) {
         $("#pinErr").textContent = errText(e.message);
@@ -174,9 +179,22 @@
     if (window.ADMIN_TIENDA) window.ADMIN_TIENDA.alEntrar();
   }
 
-  function logout() {
+  /** Al abrir el panel con una sesión guardada, se revisa que siga viva antes de entrar. */
+  async function reanudar(token) {
+    state.token = token;
+    try {
+      const r = await api("config");
+      if (r.ok) { showApp(); return; }
+    } catch (e) { /* sin internet: se pide el PIN */ }
+    state.token = "";
     store.del(SESSION_KEY);
-    state.pin = ""; state.citas = [];
+    $("#pin").focus();
+  }
+
+  function logout() {
+    if (state.token && !DEMO) api("logout").catch(() => {}); // cierra la sesión también en el servidor
+    store.del(SESSION_KEY);
+    state.token = ""; state.citas = [];
     if (window.ADMIN_TIENDA) window.ADMIN_TIENDA.alSalir();
     $("#app").hidden = true;
     $("#login").hidden = false;
@@ -718,7 +736,7 @@
     $("#msg").addEventListener("focus", () => { $("#msg").readOnly = false; });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
     // actualizar solo cada minuto si la pestaña está visible y no hay nada abierto
-    const puedeRefrescar = () => state.pin && document.visibilityState === "visible" && !state.sheet && !$("#board").hidden;
+    const puedeRefrescar = () => state.token && document.visibilityState === "visible" && !state.sheet && !$("#board").hidden;
     setInterval(() => { if (puedeRefrescar()) load(true); }, 60000);
     document.addEventListener("visibilitychange", () => { if (puedeRefrescar()) load(true); });
   }
@@ -730,7 +748,8 @@
   /* ---------- inicio ---------- */
   bind();
   if (DEMO) $("#demoHint").hidden = false;
+  store.del(PIN_VIEJO_KEY);
   const saved = store.get(SESSION_KEY);
-  if (saved) login(saved, true);
+  if (saved) reanudar(saved);
   else $("#pin").focus();
 })();

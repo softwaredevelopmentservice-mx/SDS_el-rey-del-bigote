@@ -96,7 +96,15 @@ Todo lo del negocio **arranca** aquí. Desde que existe la pantalla de ajustes d
 - **Tu negocio** (engrane, arriba a la derecha): precio y minutos de cada corte, los extras (estilos y barba), las promociones de cada día —incluido apagarlas— y el horario de cada día con opción de cerrar. Valida antes de mandar: si algo viene mal no se escribe nada.
 - Se actualiza cada minuto y al volver a la pestaña, salvo mientras la pantalla de ajustes está abierta.
 
-## 7. Backend actual (Apps Script + Google Sheets)
+## 7. Backend
+
+**Desde diciembre 2026 el backend es la plataforma SDS** (repo `sds-plataforma`: Cloudflare Workers + D1 + R2, multi-negocio). Este sitio es el negocio `el-rey-del-bigote` y usa `apiUrl = https://<worker>/v1/n/el-rey-del-bigote`. El contrato es el mismo que el de `Code.gs`, con un cambio: el panel entra con `op: "login"` + PIN, recibe un token de sesión (30 días, en `localStorage`) y lo manda en cada llamada. Ya no guarda el PIN en el navegador. Las fotos de productos van a R2.
+
+La hoja "El Rey del Bigote - Citas" nunca tuvo reservas reales: la base arrancó con los datos de `js/config.js` (`semillas/el-rey-del-bigote.json` en la plataforma).
+
+Lo que sigue es la referencia del backend anterior (`apps-script/`), que ya no está en uso.
+
+### 7a. Backend anterior (Apps Script + Google Sheets)
 
 ### Hoja `Citas`
 Todo como texto:
@@ -176,7 +184,7 @@ Aprendizajes de la instalación:
 - Ya existe una cuenta de Vercel de SDS y una de Cloudflare.
 - Cada push a `main` publica producción; las ramas generan vistas previas.
 
-## 11. Siguiente fase: plataforma SDS multi-cliente (plan aprobado, sin código aún)
+## 11. Plataforma SDS multi-cliente (hecho en dic 2026; abajo, el plan original)
 
 Objetivo: dejar de crear una hoja + Apps Script por cliente. Una sola base y una sola API para todos.
 
@@ -223,7 +231,15 @@ En `pruebas/` están las de la tienda y del backend: `node pruebas/tienda-backen
 
 Si estas pruebas se van a repetir seguido, vale la pena meterlas al repo en una carpeta `pruebas/`.
 
-## 15. Estado del trabajo (6 de noviembre de 2026)
+## 15. Estado del trabajo (17 de diciembre de 2026)
+
+**Backend a Cloudflare (rama `feature/cloudflare`).** Se arrancó la plataforma SaaS de SDS con esta barbería como primer negocio.
+- Repo nuevo `sds-plataforma`: Worker + D1 + R2. Tiene migraciones, una semilla, un CLI de SDS para dar de alta negocios y 28 pruebas: las 21 que tenía `Code.gs`, más sesiones, aislamiento entre negocios, concurrencia y paridad de precios con `js/tienda.js`.
+- En este repo: `apiUrl` apunta a la plataforma (falta poner el subdominio real en `PENDIENTE` al desplegar). El panel usa token de sesión en `localStorage` y borra el PIN viejo que guardaba `sessionStorage`.
+- Falta desplegar: `wrangler login`, crear la D1 y el R2, poner los secretos, migrar y dar de alta el negocio con el PIN de Lando. Los pasos están en el README de `sds-plataforma`.
+- Siguiente: rediseño para celular y app instalable (sitio y panel por separado). Después, cuentas de clientes, rutinas y push con Cron Triggers.
+
+## 15a. Estado anterior (6 de noviembre de 2026)
 
 **Marca dorada y tienda.** Sin commitear todavía, sobre `main` (`449a017`).
 1. Logo nuevo en oro, a partir de la imagen de la marca de Lando, más una insignia redonda para el favicon. El sitio y el panel pasaron a negro y oro; el poste sigue tricolor.

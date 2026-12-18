@@ -37,9 +37,8 @@
       renderBadge();
       if (!$("#shop").hidden) render();
     } catch (e) {
-      // "datos" aquí significa que la hoja tiene el Code.gs de antes, sin tienda.
-      const falta = e.message === "datos";
-      const txt = falta ? "La tienda todavía no está instalada en la hoja. Hay que pegar el Code.gs nuevo y ejecutar configurar (ver INSTRUCCIONES, sección Tienda)." : errText(e.message);
+      const falta = false;
+      const txt = errText(e.message);
       $("#shopSync").textContent = txt;
       const html = `<li class="empty"><b>${falta ? "Falta instalar" : "Sin conexión"}</b>${esc(txt)}</li>`;
       if (!state.pedidos.length) $("#pedidos").innerHTML = html;
