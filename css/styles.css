@@ -716,3 +716,27 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 .cuenta-form .row2 > * { min-width: 0; } .cuenta-form input { width: 100%; min-width: 0; }
 .cart-recoger { margin: 4px 0 14px; padding: 10px 12px; border-radius: var(--r); background: var(--ink-3); border: 1px solid var(--line); color: var(--mute); font-size: .875rem; }
 .cart-recoger strong { color: var(--white); }
+
+/* Guía de instalación en iPhone: pasos con dibujos */
+.guia-card .btn + .btn { margin-top: 10px; }
+.guia-card .btn svg { vertical-align: -5px; margin-right: 4px; color: currentColor; }
+.guia-nota { margin: 14px 0 6px !important; font-size: .875rem; }
+.guia-cerrar { display: block; margin: 6px auto 0; padding: 10px; border: 0; background: none; color: var(--mute); font: inherit; font-weight: 600; cursor: pointer; }
+.pasos { min-height: 0; }
+.paso { margin: 0; display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: center; min-height: 250px; animation: fade .35s both; }
+.paso[hidden] { display: none; }
+.paso-dibujo { width: 150px; height: auto; display: block; }
+.paso figcaption { display: flex; flex-direction: column; gap: 6px; }
+.paso figcaption b { font-size: 1.1rem; line-height: 1.2; }
+.paso figcaption > span:last-child { color: var(--mute); font-size: .9rem; line-height: 1.45; }
+.paso-n { color: var(--gold); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.toque, .toque-2 { fill: rgba(217,178,74,.25); stroke: #d9b24a; stroke-width: 2.5; transform-box: fill-box; transform-origin: center; }
+.toque-2 { fill: none; animation: toque 1.6s var(--ease) infinite; }
+@keyframes toque { from { transform: scale(1); opacity: .9; } to { transform: scale(2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .toque-2 { animation: none; opacity: 0; } }
+.pasos-nav { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 16px; }
+.pasos-nav .btn { width: 44px !important; padding: 0; font-size: 1.4rem; }
+.pasos-puntos { display: flex; gap: 8px; }
+.pasos-puntos button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: var(--line); cursor: pointer; transition: background-color .25s, width .25s var(--ease); }
+.pasos-puntos button[aria-current="true"] { width: 22px; border-radius: 5px; background: var(--gold); }
+@media (max-width: 380px) { .paso { grid-template-columns: 124px 1fr; gap: 12px; } .paso-dibujo { width: 124px; } }
