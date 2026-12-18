@@ -37,9 +37,7 @@
     msg("");
     try {
       if (b.hasAttribute("data-activar")) {
-        const llave = await window.AVISOS.llave(C.apiUrl);
-        if (!llave) throw new Error("sin-llave");
-        const sub = await window.AVISOS.activar(llave);
+        const sub = await window.AVISOS.activar(() => window.AVISOS.llave(C.apiUrl));
         const r = await A.api("suscribirPush", { sub });
         if (!r.ok) throw new Error(r.error);
         marcar(true);
@@ -83,5 +81,6 @@
       : `<li class="vacio">Aún no hay clientes registrados. Se registran en el sitio, en “Cuenta”.</li>`;
   }
 
+  if (window.AVISOS && C.apiUrl && !A.DEMO) window.AVISOS.llave(C.apiUrl).catch(() => {}); // lista antes del toque
   new MutationObserver(() => { if (!sec.hidden) { pintarAvisos(); pintarClientes(); } }).observe(sec, { attributes: true, attributeFilter: ["hidden"] });
 })();

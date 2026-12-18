@@ -202,9 +202,7 @@
     b.disabled = true;
     try {
       if (b.hasAttribute("data-activar")) {
-        const llave = await window.AVISOS.llave(C.apiUrl);
-        if (!llave) throw new Error("sin-llave");
-        const sub = await window.AVISOS.activar(llave);
+        const sub = await window.AVISOS.activar(() => window.AVISOS.llave(C.apiUrl));
         await api("suscribir", { sub });
         datos.avisos = Math.max(1, datos.avisos);
         pintarAvisos();
@@ -218,7 +216,7 @@
     } catch (err) {
       pintarAvisos();
       msg({ bloqueado: "Los avisos quedaron bloqueados. Actívalos en los ajustes del navegador.", "sin-permiso": "Necesitamos tu permiso para mandarte avisos.",
-        "sin-llave": "Los avisos aún no están listos en el servidor. Inténtalo más tarde.", limite: "Ya probaste varias veces; espera un rato." }[err.message] || "No se pudo. Inténtalo otra vez.");
+        "sin-llave": "Los avisos aún no están listos en el servidor. Inténtalo más tarde.", limite: "Ya probaste varias veces; espera un rato." }[err.message] || `No se pudo (${err.message || "error"}). Inténtalo otra vez.`);
     } finally { b.disabled = false; }
   });
 
@@ -277,7 +275,7 @@
       if (accion === "avisos") {
         b.disabled = true;
         try {
-          const sub = await window.AVISOS.activar(await window.AVISOS.llave(C.apiUrl));
+          const sub = await window.AVISOS.activar(() => window.AVISOS.llave(C.apiUrl));
           if (sesion) {
             await api("suscribir", { sub });
             await api("probar").catch(() => {});
@@ -291,8 +289,9 @@
         } catch (err) {
           b.disabled = false;
           d.querySelector("[data-msg]").textContent = err.message === "bloqueado"
-            ? "Los avisos quedaron bloqueados. Puedes activarlos después en Ajustes → Notificaciones."
-            : "No se pudieron activar. Puedes hacerlo después desde Cuenta.";
+            ? "Los avisos quedaron bloqueados. Actívalos en Ajustes → Notificaciones → El Rey del Bigote."
+            : err.message === "sin-permiso" ? "Necesitamos tu permiso: toca otra vez y elige Permitir."
+            : `No se pudieron activar (${err.message || "error"}). Inténtalo otra vez o después desde Cuenta.`;
         }
       }
     });
@@ -300,5 +299,6 @@
 
   pintar();
   refrescar();
+  if (window.AVISOS && C.apiUrl) window.AVISOS.llave(C.apiUrl).catch(() => {}); // lista antes de que toquen el botón
   setTimeout(bienvenida, 600);
 })();

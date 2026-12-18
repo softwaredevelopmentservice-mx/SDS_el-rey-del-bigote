@@ -29,16 +29,49 @@
     return a.length === b.length && a.every((x, i) => x === b[i]);
   };
 
-  /** Pide permiso (debe llamarse desde un toque del usuario) y suscribe este navegador. */
+  // Se dejan listos el service worker y la llave desde que abre la página: en iPhone, pushManager.subscribe
+  // tiene que llamarse en el mismo toque del usuario, sin esperar nada antes (si no, iOS lo rechaza).
+  let regCache = null, llaveCache = null;
+  if (soportado()) navigator.serviceWorker.ready.then((r) => { regCache = r; }).catch(() => {});
+
+  const error = (e) => new Error(Notification.permission === "denied" ? "bloqueado" : (e && (e.name || e.message)) || "error");
+
+  /**
+   * Activa los avisos en este navegador y regresa la suscripción. Llamar directo desde el toque.
+   * subscribe() mismo pide el permiso; así el iPhone lo cuenta como parte del toque.
+   * llave: texto, promesa o función que regresa la llave pública.
+   */
   async function activar(llave) {
-    if (!llave) throw new Error("sin-llave");
     if (!soportado()) throw new Error("no-soportado");
-    const permiso = await Notification.requestPermission();
+    if (Notification.permission === "denied") throw new Error("bloqueado");
+    const lista = typeof llave === "string" ? llave : llaveCache;
+
+    // Camino rápido (el bueno para iPhone): todo listo, se suscribe sin esperar nada antes.
+    if (regCache && lista) {
+      try {
+        const sub = await regCache.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(lista) });
+        return sub.toJSON();
+      } catch (e) {
+        if (e && e.name === "InvalidStateError") { // suscrito con otra llave: se cambia
+          const vieja = await regCache.pushManager.getSubscription();
+          if (vieja) await vieja.unsubscribe();
+          const sub = await regCache.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(lista) }).catch((x) => { throw error(x); });
+          return sub.toJSON();
+        }
+        throw error(e);
+      }
+    }
+
+    // Camino lento (por si aún no cargaba la llave): permiso primero, luego lo demás.
+    const permiso = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
     if (permiso !== "granted") throw new Error(permiso === "denied" ? "bloqueado" : "sin-permiso");
+    if (typeof llave === "function") llave = llave();
+    llave = await llave;
+    if (!llave) throw new Error("sin-llave");
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
-    if (sub && !mismaLlave(sub, llave)) { await sub.unsubscribe(); sub = null; } // cambiaron las llaves del servidor
-    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(llave) });
+    if (sub && !mismaLlave(sub, llave)) { await sub.unsubscribe(); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(llave) }).catch((x) => { throw error(x); });
     return sub.toJSON();
   }
 
@@ -50,7 +83,6 @@
     return sub ? sub.toJSON() : null;
   }
 
-  let llaveCache = null;
   async function llave(apiUrl) {
     if (llaveCache) return llaveCache;
     const r = await (await fetch(apiUrl + (apiUrl.includes("?") ? "&" : "?") + "action=vapid")).json();
