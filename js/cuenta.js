@@ -50,7 +50,14 @@
   $("#segEntrar").addEventListener("click", () => pestana(false));
 
   const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  $("#formRegistro [name=nacimiento]").max = hoyISO();
+  // Fecha de nacimiento: no se puede elegir hoy ni días futuros (iOS a veces deja pasar el max del calendario).
+  const nac = $("#formRegistro [name=nacimiento]");
+  const ayer = () => { const d = new Date(); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  nac.max = ayer();
+  nac.addEventListener("change", () => {
+    if (nac.value && nac.value >= hoyISO()) { nac.value = ""; error($("#formRegistro"), "nacimiento", "La fecha de nacimiento no puede ser hoy ni una fecha futura."); }
+    else if (nac.value) error($("#formRegistro"));
+  });
 
   function error(form, campo, msg) {
     form.querySelectorAll("[aria-invalid]").forEach((x) => x.removeAttribute("aria-invalid"));
@@ -68,7 +75,10 @@
       guardar(sesion);
       form.reset();
       pintar();
-      refrescar();
+      await refrescar();
+      // Si ya había dado permiso de avisos (p. ej. en la bienvenida), quedan ligados a su cuenta y le llega la prueba.
+      const sub = window.AVISOS && await window.AVISOS.actual();
+      if (sub) { await api("suscribir", { sub }).catch(() => {}); api("probar").catch(() => {}); datos.avisos = Math.max(1, datos.avisos); pintarAvisos(); }
       document.dispatchEvent(new CustomEvent("cuenta"));
     } catch (e) {
       const m = {
@@ -142,7 +152,23 @@
       : `<li class="mc-vacia">No tienes citas apartadas.</li>`;
   }
 
+  function pintarBoton() {
+    const b = $("#btnCuenta");
+    if (!b) return;
+    if (sesion) {
+      const c = sesion.cliente;
+      b.classList.add("con-sesion");
+      b.setAttribute("aria-label", `Mi cuenta, ${c.nombre}`);
+      b.innerHTML = `<b>${esc((c.nombre[0] || "") + (c.apellidos[0] || ""))}</b>`;
+    } else {
+      b.classList.remove("con-sesion");
+      b.setAttribute("aria-label", "Iniciar sesión o crear cuenta");
+      b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Entrar</span>`;
+    }
+  }
+
   function pintar() {
+    pintarBoton();
     const dentro = !!sesion;
     $("#cuentaFuera").hidden = dentro;
     $("#cuentaDentro").hidden = !dentro;
@@ -208,8 +234,71 @@
   window.CUENTA = {
     token: () => sesion && sesion.token,
     cliente: () => sesion && sesion.cliente,
+    pestana,
   };
+
+  /* ---------- bienvenida: la primera vez que abre la app instalada ----------
+     Pide de una vez el permiso de avisos (en iPhone tiene que ser con un toque) y, si no tiene
+     cuenta, lo lleva a crearla o a entrar para que los avisos queden ligados a sus citas. */
+  const VISTA = "rdb-bienvenida";
+  function bienvenida() {
+    const yaVista = (() => { try { return localStorage.getItem(VISTA) === "1"; } catch (e) { return true; } })();
+    if (yaVista || !window.PWA || !window.PWA.instalada()) return;
+    const est = window.AVISOS ? window.AVISOS.estado() : "no-soportado";
+    if (est === "listo" && sesion) return;
+    const d = document.createElement("div");
+    d.className = "guia bienvenida";
+    const fin = () => { try { localStorage.setItem(VISTA, "1"); } catch (e) { /* */ } d.remove(); };
+    const pasoCuenta = (titulo, texto) => `
+      <div class="bienv-ico"><img src="assets/app-192.png" alt="" width="72" height="72"></div>
+      <h2 id="bienvT">${titulo}</h2>
+      <p>${texto}</p>
+      <button type="button" class="btn btn-red btn-lg" data-b="nueva">Crear mi cuenta</button>
+      <button type="button" class="btn btn-line" data-b="entrar">Ya tengo cuenta</button>
+      <button type="button" class="guia-cerrar" data-b="despues">Después</button>`;
+    const pasoAvisos = `
+      <div class="bienv-ico"><img src="assets/app-192.png" alt="" width="72" height="72"></div>
+      <h2 id="bienvT">¡Felicidades, ya tienes la app!</h2>
+      <p>Activa los avisos y te recordamos tu cita un día antes. Si siempre vienes el mismo día, te avisamos cuando tu hora esté libre.</p>
+      <button type="button" class="btn btn-red btn-lg" data-b="avisos">Activar avisos</button>
+      <p class="guia-nota" data-msg></p>
+      <button type="button" class="guia-cerrar" data-b="despues">Ahora no</button>`;
+    const card = (html) => { d.innerHTML = `<div class="guia-card" role="dialog" aria-modal="true" aria-labelledby="bienvT" tabindex="-1">${html}</div>`; d.querySelector(".guia-card").focus(); };
+    card(est === "sin-permiso" ? pasoAvisos
+      : pasoCuenta("¡Felicidades, ya tienes la app!", "Crea tu cuenta en un minuto para apartar más rápido y recibir tus recordatorios."));
+    document.body.appendChild(d);
+
+    d.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-b]");
+      if (!b) return;
+      const accion = b.dataset.b;
+      if (accion === "despues") return fin();
+      if (accion === "nueva" || accion === "entrar") { fin(); pestana(accion === "nueva"); location.hash = "#cuenta"; return; }
+      if (accion === "avisos") {
+        b.disabled = true;
+        try {
+          const sub = await window.AVISOS.activar(await window.AVISOS.llave(C.apiUrl));
+          if (sesion) {
+            await api("suscribir", { sub });
+            await api("probar").catch(() => {});
+            datos.avisos = Math.max(1, datos.avisos); pintarAvisos();
+            card(`<div class="bienv-ico"><img src="assets/app-192.png" alt="" width="72" height="72"></div>
+              <h2 id="bienvT">¡Avisos activados!</h2><p>Te mandamos una notificación de prueba. Ya quedó todo listo.</p>
+              <button type="button" class="btn btn-red btn-lg" data-b="despues">Listo</button>`);
+          } else {
+            card(pasoCuenta("¡Avisos activados!", "Ahora crea tu cuenta (o entra) para que los avisos sepan cuáles son tus citas."));
+          }
+        } catch (err) {
+          b.disabled = false;
+          d.querySelector("[data-msg]").textContent = err.message === "bloqueado"
+            ? "Los avisos quedaron bloqueados. Puedes activarlos después en Ajustes → Notificaciones."
+            : "No se pudieron activar. Puedes hacerlo después desde Cuenta.";
+        }
+      }
+    });
+  }
 
   pintar();
   refrescar();
+  setTimeout(bienvenida, 600);
 })();
