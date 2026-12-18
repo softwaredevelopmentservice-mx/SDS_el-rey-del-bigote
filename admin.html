@@ -66,6 +66,8 @@
         <p class="lead" id="today"></p>
       </section>
 
+      <div class="solicitudes" id="solicitudes" hidden></div>
+
       <div class="days" id="days" role="radiogroup" aria-label="Día"></div>
 
       <section class="stats" aria-label="Resumen del día">
@@ -101,20 +103,30 @@
         <p class="sync" id="avisosMsg" aria-live="polite"></p>
       </section>
       <section class="set-card" id="difusionPanel">
-        <h2>Avisar a tus clientes</h2>
-        <p class="set-note">Le llega a todos los que tienen avisos activos (<b id="conAvisos">…</b>). Úsalo para cierres, cambios de horario o algo importante, no para publicidad diaria.</p>
-        <div class="chips-aviso" role="group" aria-label="Textos listos">
+        <h2>Campañas y avisos</h2>
+        <p class="set-note">Le llega como notificación a quien tiene avisos activos (<b id="conAvisos">…</b>) y queda en la bandeja de todos tus clientes registrados. Máximo 6 al día.</p>
+        <div class="chips-aviso" role="group" aria-label="Tipo">
+          <button type="button" class="chip-a" data-plantilla="producto">Producto nuevo</button>
+          <button type="button" class="chip-a" data-plantilla="corte">Corte de moda</button>
+          <button type="button" class="chip-a" data-plantilla="promo">Promoción</button>
           <button type="button" class="chip-a" data-plantilla="cerrado">Hoy está cerrado</button>
-          <button type="button" class="chip-a" data-plantilla="temprano">Hoy cerramos temprano</button>
+          <button type="button" class="chip-a" data-plantilla="temprano">Cerramos temprano</button>
           <button type="button" class="chip-a" data-plantilla="horario">Cambió el horario</button>
           <button type="button" class="chip-a" data-plantilla="otro">Otro</button>
         </div>
         <div class="set-grid aviso-form">
-          <label class="set-f wide"><span>Título <em>(corto)</em></span><input type="text" id="difTitulo" maxlength="40" placeholder="Ej. Hoy cerramos temprano"></label>
-          <label class="set-f wide"><span>Mensaje</span><textarea id="difCuerpo" rows="3" maxlength="180" placeholder="Ej. Hoy cerramos a las 5:00 pm. Mañana abrimos normal."></textarea></label>
+          <label class="set-f wide"><span>Título <em>(corto)</em></span><input type="text" id="difTitulo" maxlength="40" placeholder="Ej. Llegó la cera mate"></label>
+          <label class="set-f wide"><span>Mensaje</span><textarea id="difCuerpo" rows="3" maxlength="240" placeholder="Ej. Fijación media y acabado natural. Ya está en la tienda."></textarea></label>
+          <label class="set-f wide"><span>Al tocarlo, abre</span><select id="difDestino">
+            <option value="inicio">Inicio</option><option value="tienda">Tienda</option><option value="reserva">Reservar cita</option>
+            <option value="promos">Promociones</option><option value="precios">Precios</option></select></label>
+          <div class="set-f wide"><span>Foto <em>(opcional; en Android se ve en la notificación, en iPhone en la bandeja)</em></span>
+            <div class="dif-foto"><img id="difFotoImg" alt="" hidden><label class="btn btn-line btn-sm">Elegir foto<input type="file" id="difFoto" accept="image/*" hidden></label>
+            <button type="button" class="btn btn-line btn-sm" id="difFotoQuitar" hidden>Quitar</button></div></div>
         </div>
-        <button type="button" class="btn btn-red" id="difEnviar">Mandar aviso</button>
+        <button type="button" class="btn btn-red" id="difEnviar">Mandar</button>
         <p class="sync" id="difMsg" aria-live="polite"></p>
+        <details class="hist"><summary>Enviadas</summary><ul class="hist-lista" id="campanasLista"></ul></details>
       </section>
 
       <section class="set-card" id="autoPanel">
@@ -136,6 +148,20 @@
             <label class="set-f"><span>En las últimas</span><select id="aRutSem"><option value="4">4 semanas</option><option value="6">6 semanas</option><option value="8">8 semanas</option><option value="10">10 semanas</option><option value="12">12 semanas</option><option value="16">16 semanas</option></select></label>
           </div>
           <p class="set-note">Mismo día de la semana y misma hora.</p>
+        </div>
+        <div class="auto-bloque">
+          <label class="toggle"><input type="checkbox" id="aCumOn"><span class="toggle-ui" aria-hidden="true"></span><b>Felicitación de cumpleaños</b></label>
+          <div class="set-grid">
+            <label class="set-f"><span>A partir de las</span><select id="aCumHora" data-horas></select></label>
+            <label class="set-f wide"><span>Mensaje <em>(aquí puedes ofrecer su regalo)</em></span><textarea id="aCumMsg" rows="2" maxlength="180"></textarea></label>
+          </div>
+        </div>
+        <div class="auto-bloque">
+          <label class="toggle"><input type="checkbox" id="aCanOn"><span class="toggle-ui" aria-hidden="true"></span><b>Los clientes pueden pedir cancelar su cita</b></label>
+          <div class="set-grid">
+            <label class="set-f"><span>Hasta cuánto antes</span><select id="aCanHoras"><option value="0">Hasta la hora</option><option value="1">1 hora antes</option><option value="2">2 horas antes</option><option value="3">3 horas antes</option><option value="6">6 horas antes</option><option value="12">12 horas antes</option><option value="24">1 día antes</option><option value="48">2 días antes</option></select></label>
+          </div>
+          <p class="set-note">Te llega la solicitud y tú decides si la apruebas o la rechazas.</p>
         </div>
         <button type="button" class="btn btn-red" id="autoGuardar">Guardar avisos</button>
         <p class="sync" id="autoMsg" aria-live="polite"></p>
@@ -242,6 +268,16 @@
   </div>
 
   <!-- Diálogo: cancelar / recorrer -->
+  <!-- Ficha del cliente (js/admin-clientes.js) -->
+  <div class="sheet" id="ficha" hidden>
+    <div class="sheet-card ficha-cliente" role="dialog" aria-modal="true" aria-labelledby="fichaT" tabindex="-1">
+      <button type="button" class="icon-btn sheet-x" data-cerrar-ficha aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div id="fichaBody"></div>
+    </div>
+  </div>
+
   <div class="sheet" id="sheet" hidden>
     <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
       <button type="button" class="icon-btn sheet-x" id="sheetClose" aria-label="Cerrar">
@@ -258,6 +294,12 @@
         <div class="slots" id="moveSlots" role="radiogroup" aria-label="Nueva hora"></div>
         <p class="move-promo" id="movePromo" hidden></p>
       </div>
+
+      <label class="field msg-field" id="motivoBox" hidden>
+        <span id="motivoL">Motivo</span>
+        <input type="text" id="motivo" maxlength="200">
+        <small>Le llega al cliente como aviso en la app.</small>
+      </label>
 
       <label class="field msg-field" id="msgBox">
         <span>Mensaje para el cliente</span>

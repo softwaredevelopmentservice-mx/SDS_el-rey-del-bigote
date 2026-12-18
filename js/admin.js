@@ -140,6 +140,8 @@
     datos: "Faltan datos para hacer el cambio.",
     agotado: "Ya no alcanzan las piezas para eso.",
     grande: "La foto pesa demasiado. Prueba con otra.",
+    motivo: "Escribe el motivo para el cliente.",
+    estado: "Esa solicitud ya se respondió. Actualiza la lista.",
   };
   const errText = (e) => ERRORES[e] || "No se pudo conectar. Revisa tu internet e inténtalo otra vez.";
 
@@ -262,6 +264,7 @@
 
   function render() {
     renderDays();
+    renderSolicitudes();
     const delDia = state.citas.filter((c) => c.fecha === state.dia);
     const activas = delDia.filter(activa);
     const orden = (x, y) => (x.estado === "Cancelada") - (y.estado === "Cancelada") || x.hora.localeCompare(y.hora);
@@ -284,6 +287,16 @@
     list.innerHTML = visibles.map((c, i) => citaHTML(c, i, sig && sig.id === c.id)).join("");
   }
 
+  /** Aviso arriba de las citas con las solicitudes de cancelación pendientes (de cualquier día). */
+  function renderSolicitudes() {
+    const box = $("#solicitudes");
+    const pend = state.citas.filter((c) => c.solicitud === "pendiente" && c.estado === "Confirmada").sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+    box.hidden = !pend.length;
+    if (!pend.length) return;
+    box.innerHTML = `<p><b>${pend.length === 1 ? "1 solicitud de cancelación" : `${pend.length} solicitudes de cancelación`}</b> · toca para verla</p>
+      ${pend.map((c) => `<button type="button" class="sol-item" data-ir="${esc(c.fecha)}" data-cita="${esc(c.id)}">${esc(firstName(c.nombre))} · ${esc(dayLong(c.fecha))} ${fmt12(c.hora)}</button>`).join("")}`;
+  }
+
   function citaHTML(c, i, isNext) {
     const cls = ["cita", isNext ? "is-next" : "", c.estado === "Cancelada" ? "is-cancel" : "", (c.estado === "Atendida" || c.estado === "No vino") ? "is-done" : ""].join(" ");
     const pendiente = c.estado === "Confirmada";
@@ -300,7 +313,13 @@
           <span class="pill pill-money">${money(c.precio)}</span>
           ${c.promo ? `<span class="pill pill-promo">${esc(c.promo)}</span>` : ""}
           ${c.nota ? `<span class="pill pill-note">${esc(c.nota)}</span>` : ""}
+          ${c.estado === "Cancelada" && c.respuesta ? `<span class="pill pill-note">Motivo: ${esc(c.respuesta)}</span>` : ""}
         </div>
+        ${c.solicitud === "pendiente" && c.estado === "Confirmada" ? `<div class="cita-solicitud">
+          <p><b>Pidió cancelar</b>${c.solicitudMotivo ? `: “${esc(c.solicitudMotivo)}”` : ""}</p>
+          <div><button type="button" class="btn btn-red btn-sm" data-act="aprobar">Aprobar</button>
+          <button type="button" class="btn btn-line btn-sm" data-act="rechazar">Rechazar</button></div>
+        </div>` : ""}
       </div>
       <div class="cita-actions">
           <a class="btn btn-whats" href="${waLink(c.telefono, recordatorio)}" target="_blank" rel="noopener" aria-label="WhatsApp a ${esc(c.nombre)}">
@@ -361,13 +380,30 @@
     $("#sheetFoot").hidden = false;
     $("#msgBox").hidden = false;
     $("#msg").readOnly = false;
+    $("#motivoBox").hidden = true;
+    $("#motivo").value = "";
+    $("#sheetWhats").hidden = false;
     $("#sheetWho").textContent = `${c.nombre}, ${c.servicio}. ${dayLong(c.fecha)} a las ${fmt12(c.hora)}.`;
-    if (kind === "cancelar") {
+    if (kind === "aprobar" || kind === "rechazar") {
+      // Respuesta a la solicitud de cancelación del cliente: le llega como aviso en la app.
+      $("#sheetTitle").textContent = kind === "aprobar" ? `¿Aprobar la cancelación de ${firstName(c.nombre)}?` : `¿Rechazar la cancelación de ${firstName(c.nombre)}?`;
+      $("#moveBox").hidden = true;
+      $("#msgBox").hidden = true;
+      $("#motivoBox").hidden = false;
+      $("#motivoL").textContent = kind === "aprobar" ? "Mensaje para el cliente (opcional)" : "Motivo";
+      $("#motivo").placeholder = kind === "aprobar" ? "Ej. Sin problema, te esperamos otro día" : "Ej. Ya no hay tiempo de cubrir ese horario";
+      $("#sheetYes").textContent = kind === "aprobar" ? "Sí, cancelar la cita" : "Rechazar";
+      $("#sheetYes").disabled = false;
+    } else if (kind === "cancelar") {
+      $("#motivoBox").hidden = false;
+      $("#motivoL").textContent = "Motivo";
+      $("#motivo").placeholder = "Ej. Se fue la luz en la barbería";
       $("#sheetTitle").textContent = `¿Cancelar la cita de ${firstName(c.nombre)}?`;
       $("#moveBox").hidden = true;
       $("#sheetYes").textContent = "Sí, cancelar";
       $("#sheetYes").disabled = false;
-      $("#msg").value = `Hola ${firstName(c.nombre)}, te escribe ${barberName(c.barbero)} de ${C.nombre}. Tuve que cancelar tu cita del ${dayLong(c.fecha)} a las ${fmt12(c.hora)}. Perdón por el cambio. Si quieres, te aparto otro horario.`;
+      state.sheet.base = `Hola ${firstName(c.nombre)}, te escribe ${barberName(c.barbero)} de ${C.nombre}. Tuve que cancelar tu cita del ${dayLong(c.fecha)} a las ${fmt12(c.hora)}.`;
+      $("#msg").value = `${state.sheet.base} Perdón por el cambio. Si quieres, te aparto otro horario.`;
     } else {
       $("#sheetTitle").textContent = `Recorrer a ${firstName(c.nombre)}`;
       $("#moveBox").hidden = false;
@@ -484,8 +520,10 @@
     btn.disabled = true; btn.textContent = "Guardando…";
     $("#sheetErr").textContent = "";
     try {
-      const r = s.kind === "cancelar"
-        ? await api("estado", { id: c.id, estado: "Cancelada" })
+      const motivo = $("#motivo").value.trim();
+      if (s.kind === "rechazar" && motivo.length < 3) throw new Error("motivo");
+      const r = s.kind === "cancelar" ? await api("estado", { id: c.id, estado: "Cancelada", motivo })
+        : s.kind === "aprobar" || s.kind === "rechazar" ? await api("responderSolicitud", { id: c.id, aprobar: s.kind === "aprobar", motivo })
         : await api("mover", { id: c.id, fecha: s.fecha, hora: s.hora });
       if (!r.ok) throw new Error(r.error);
       const local = state.citas.find((x) => x.id === c.id);
@@ -497,8 +535,18 @@
       $("#sheetFoot").hidden = true;
       $("#moveBox").hidden = true;
       $("#msg").readOnly = true;
+      $("#motivoBox").hidden = true;
+      if (s.kind === "aprobar" || s.kind === "rechazar") {
+        $("#doneMsg").textContent = s.kind === "aprobar"
+          ? `Cita cancelada. A ${firstName(c.nombre)} ya le llegó el aviso en la app y el horario quedó libre.`
+          : `Listo. A ${firstName(c.nombre)} le llegó el aviso de que su cita sigue en pie.`;
+        $("#sheetWhats").hidden = true;
+        $("#sheetDone").hidden = false;
+        $("#sheetDoneClose").focus();
+        return;
+      }
       $("#doneMsg").textContent = s.kind === "cancelar"
-        ? "Cita cancelada. El horario ya quedó libre en el sitio."
+        ? "Cita cancelada. El horario ya quedó libre y, si tiene la app, ya le llegó el aviso con el motivo."
         : `Cita movida al ${dayLong(s.fecha)} a las ${fmt12(s.hora)}.`;
       $("#sheetWhats").href = waLink(c.telefono, $("#msg").value);
       $("#sheetWhatsL").textContent = `Avisar a ${firstName(c.nombre)} por WhatsApp`;
@@ -749,9 +797,23 @@
       const c = state.citas.find((x) => x.id === id);
       if (!c) return;
       const act = btn.dataset.act;
-      if (act === "cancelar") openSheet("cancelar", c);
+      if (act === "cancelar" || act === "aprobar" || act === "rechazar") openSheet(act, c);
       else if (act === "mover") openSheet("mover", c);
       else setEstado(id, act);
+    });
+    $("#solicitudes").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ir]");
+      if (!b) return;
+      state.dia = b.dataset.ir; render();
+      const el = document.querySelector(`.cita[data-id="${CSS.escape(b.dataset.cita)}"]`);
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); flash(b.dataset.cita); }
+    });
+    // el motivo también va en el mensaje de WhatsApp
+    $("#motivo").addEventListener("input", () => {
+      const s = state.sheet;
+      if (!s || s.kind !== "cancelar" || !s.base) return;
+      const m = $("#motivo").value.trim();
+      $("#msg").value = `${s.base}${m ? ` Motivo: ${m}${/[.!?]$/.test(m) ? "" : "."}` : ""} Perdón por el cambio. Si quieres, te aparto otro horario.`;
     });
     $("#sheetYes").addEventListener("click", confirmSheet);
     $("#sheetNo").addEventListener("click", closeSheet);
@@ -768,7 +830,7 @@
     setInterval(() => { if (puedeRefrescar()) load(true); }, 60000);
     document.addEventListener("visibilitychange", () => { if (puedeRefrescar()) load(true); });
     if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => {
-      if (e.data && e.data.tipo === "push" && e.data.tag === "cita" && state.token && !state.sheet) load(true);
+      if (e.data && e.data.tipo === "push" && (e.data.tag === "cita" || e.data.tag === "solicitud") && state.token && !state.sheet) load(true);
     });
   }
 

@@ -135,7 +135,7 @@
   /* ---------- con sesión ---------- */
   // TEMPORAL: botones para mandarse un ejemplo de cada aviso y revisar adónde lleva. Poner en false para quitarlos.
   const EJEMPLOS_ON = true;
-  let datos = { citas: [], avisos: 0, push: true };
+  let datos = { citas: [], avisos: 0, push: true, sinLeer: 0, cancelacion: { activo: false, horas: 0 }, mensajes: [] };
 
   function pintarAvisos() {
     const box = $("#avisosBox");
@@ -169,11 +169,97 @@
 
   function pintarCitas() {
     const ul = $("#misCitas");
+    const puede = datos.cancelacion && datos.cancelacion.activo;
     ul.innerHTML = datos.citas.length
-      ? datos.citas.map((c) => `<li><span class="mc-dia">${esc(fechaLarga(c.fecha))}</span><strong>${fmt12(c.hora)}</strong>
-          <small>${esc(c.servicio)}${c.barbero ? " · con " + esc(barbero(c.barbero)) : ""}</small></li>`).join("")
+      ? datos.citas.map((c) => {
+        let extra = "";
+        if (c.solicitud === "pendiente") extra = `<p class="mc-estado espera">Pediste cancelarla. Esperando respuesta de la barbería.</p>`;
+        else {
+          if (c.solicitud === "rechazada") extra = `<p class="mc-estado">No se pudo cancelar${c.respuesta ? `: ${esc(c.respuesta)}` : "."}</p>`;
+          if (puede) extra += `<button type="button" class="mc-cancelar" data-cancelar="${esc(c.id)}">Solicitar cancelación</button>`;
+        }
+        return `<li data-cita="${esc(c.id)}"><span class="mc-dia">${esc(fechaLarga(c.fecha))}</span><strong>${fmt12(c.hora)}</strong>
+          <small>${esc(c.servicio)}${c.barbero ? " · con " + esc(barbero(c.barbero)) : ""}</small>${extra}</li>`;
+      }).join("")
       : `<li class="mc-vacia">No tienes citas apartadas.</li>`;
   }
+
+  /* Solicitar cancelación: formulario corto dentro de la cita; la barbería la aprueba o la rechaza. */
+  $("#misCitas").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-cancelar]"), env = e.target.closest("[data-enviar-cancel]"), no = e.target.closest("[data-no-cancel]");
+    if (b) {
+      const li = b.closest("li");
+      b.remove();
+      li.insertAdjacentHTML("beforeend", `<div class="mc-form">
+        <label class="field"><span>¿Por qué? <em>(opcional)</em></span><input type="text" maxlength="200" placeholder="Ej. me salió un pendiente"></label>
+        <p class="mc-nota">${datos.cancelacion.horas ? `Se puede pedir hasta ${datos.cancelacion.horas} ${datos.cancelacion.horas === 1 ? "hora" : "horas"} antes. ` : ""}La barbería te responde por aquí.</p>
+        <div class="mc-acc"><button type="button" class="btn btn-red btn-sm" data-enviar-cancel="${esc(li.dataset.cita)}">Enviar solicitud</button>
+        <button type="button" class="btn btn-line btn-sm" data-no-cancel>No, la conservo</button></div><p class="err" data-err></p></div>`);
+      li.querySelector(".mc-form input").focus();
+    } else if (no) {
+      pintarCitas();
+    } else if (env) {
+      const li = env.closest("li");
+      env.disabled = true; env.textContent = "Enviando…";
+      try {
+        await api("solicitarCancelacion", { id: env.dataset.enviarCancel, motivo: li.querySelector(".mc-form input").value.trim() });
+        const c = datos.citas.find((x) => x.id === env.dataset.enviarCancel);
+        if (c) c.solicitud = "pendiente";
+        pintarCitas();
+      } catch (err) {
+        env.disabled = false; env.textContent = "Enviar solicitud";
+        li.querySelector("[data-err]").textContent = {
+          tarde: `Ya es muy tarde para pedirlo en línea (mínimo ${datos.cancelacion.horas} h antes). Escríbenos por WhatsApp.`,
+          "no-permitido": "La barbería no tiene activas las cancelaciones en línea. Escríbenos por WhatsApp.",
+          pendiente: "Ya la pediste; espera la respuesta.",
+        }[err.message] || "No se pudo enviar. Inténtalo otra vez.";
+      }
+    }
+  });
+
+  /* ---------- bandeja de avisos ---------- */
+  const ICONO_TIPO = { cita: "📅", rutina: "⏰", cumple: "🎂", campana: "✨", aviso: "📣" };
+  const haceCuanto = (seg) => {
+    const m = Math.floor((Date.now() / 1000 - seg) / 60);
+    if (m < 1) return "ahora";
+    if (m < 60) return `hace ${m} min`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `hace ${h} h`;
+    const d = Math.floor(h / 24);
+    return d === 1 ? "ayer" : `hace ${d} días`;
+  };
+  function pintarBandeja() {
+    const ul = $("#bandeja");
+    const n = datos.sinLeer;
+    $("#bandejaN").hidden = !n; $("#bandejaN").textContent = n;
+    const tab = $("#tabCuenta");
+    if (tab && n) { tab.hidden = false; tab.classList.remove("tab-dot"); tab.textContent = n > 9 ? "9+" : n; }
+    else if (tab) { tab.classList.add("tab-dot"); tab.textContent = ""; }
+    ul.innerHTML = datos.mensajes.length ? datos.mensajes.map((m) => `
+      <li class="${m.leido ? "" : "nuevo"}"><a href="${esc(m.url || "#cuenta")}">
+        <span class="bj-ico" aria-hidden="true">${ICONO_TIPO[m.tipo] || ICONO_TIPO.aviso}</span>
+        <span class="bj-txt"><b>${esc(m.titulo)}</b><span>${esc(m.cuerpo)}</span><small>${haceCuanto(m.creado)}</small></span>
+        ${m.imagen ? `<img class="bj-img" src="${esc(m.imagen)}" alt="" loading="lazy">` : ""}
+      </a></li>`).join("")
+      : `<li class="bj-vacia">Aquí van a quedar tus avisos: recordatorios, cambios de tus citas y novedades de la barbería.</li>`;
+  }
+  // Al ver la pantalla de Cuenta, los avisos nuevos se marcan como leídos (se siguen viendo resaltados hasta salir).
+  let marcando = null;
+  function marcarLeidos() {
+    if (!sesion || !datos.sinLeer) return;
+    const visible = document.documentElement.dataset.vista === "cuenta" || (!document.documentElement.classList.contains("modo-app") && location.hash === "#cuenta");
+    if (!visible) return;
+    clearTimeout(marcando);
+    marcando = setTimeout(async () => {
+      await api("leido").catch(() => {});
+      datos.sinLeer = 0;
+      datos.mensajes.forEach((m) => { m.leido = true; });
+      const tab = $("#tabCuenta"); if (tab) { tab.classList.add("tab-dot"); tab.textContent = ""; tab.hidden = datos.avisos > 0; }
+      $("#bandejaN").hidden = true;
+    }, 2500);
+  }
+  window.addEventListener("hashchange", marcarLeidos);
+  document.addEventListener("pantalla", marcarLeidos);
 
   function pintarBoton() {
     const b = $("#btnCuenta");
@@ -202,6 +288,8 @@
     $("#cuentaTel").textContent = c.telefono.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
     pintarCitas();
     pintarAvisos();
+    pintarBandeja();
+    marcarLeidos();
   }
 
   async function refrescar() {
@@ -209,7 +297,9 @@
     try {
       const r = await api("yo");
       sesion.cliente = r.cliente; guardar(sesion);
-      datos = { citas: r.citas || [], avisos: r.avisos || 0, push: r.push };
+      datos = Object.assign(datos, { citas: r.citas || [], avisos: r.avisos || 0, push: r.push, sinLeer: r.sinLeer || 0, cancelacion: r.cancelacion || datos.cancelacion });
+      const b = await api("bandeja").catch(() => null);
+      if (b) datos.mensajes = b.mensajes;
       // Si ya dio permiso y este navegador está suscrito, se vuelve a mandar (por si cambió el endpoint).
       const sub = window.AVISOS && await window.AVISOS.actual();
       if (sub && r.push) { await api("suscribir", { sub }).catch(() => {}); if (!datos.avisos) datos.avisos = 1; }

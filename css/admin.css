@@ -278,3 +278,44 @@
 .jalar.listo { border-color: var(--gold); }
 .jalar.girando img { animation: girar .8s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
+
+/* Solicitudes de cancelación */
+.solicitudes { margin: 0 0 16px; padding: 14px 16px; border-radius: var(--r); background: rgba(240,106,111,.1); border: 1px solid rgba(240,106,111,.45); }
+.solicitudes p { margin: 0 0 8px; font-size: .9rem; }
+.sol-item { display: inline-flex; margin: 4px 6px 0 0; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(240,106,111,.5); background: var(--ink-3); color: var(--white); font: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer; }
+.cita-solicitud { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(240,106,111,.1); border: 1px solid rgba(240,106,111,.45); }
+.cita-solicitud p { margin: 0 0 8px; font-size: .875rem; }
+.cita-solicitud div { display: flex; gap: 8px; flex-wrap: wrap; }
+#motivo { width: 100%; min-height: 46px; padding: 0 12px; border-radius: var(--r); background: var(--ink-2); border: 1.5px solid var(--line); color: var(--white); font: inherit; font-size: 1rem; }
+
+/* Campañas */
+.dif-foto { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dif-foto img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
+.dif-foto label.btn { cursor: pointer; }
+.hist { margin-top: 14px; }
+.hist summary { cursor: pointer; color: var(--gold-l); font-weight: 700; padding: 6px 0; }
+.hist-lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.hist-lista li { display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--ink-3); border: 1px solid var(--line); }
+.hist-lista img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex: none; }
+.hist-lista div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hist-lista span { color: var(--white); opacity: .85; font-size: .875rem; }
+.hist-lista small, .hist-lista .vacio { color: var(--mute); font-size: .75rem; }
+/* Ficha del cliente */
+.clientes-lista li[data-cliente] { cursor: pointer; }
+.clientes-lista li[data-cliente]:hover { border-color: rgba(217,178,74,.6); }
+.ficha-cliente h2 { margin-right: 40px; }
+.ficha-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 10px; }
+.ficha-stats div { padding: 12px; border-radius: 10px; background: var(--ink-2); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.ficha-stats b { font-family: var(--f-display); font-weight: 900; font-size: 1.35rem; line-height: 1.05; }
+.ficha-stats span { color: var(--mute); font-size: .75rem; }
+.ficha-linea { color: var(--mute); font-size: .875rem; margin: 0 0 12px; }
+.ficha-sub { margin: 20px 0 8px; font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.ficha-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ficha-lista li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: var(--ink-2); border: 1px solid var(--line); }
+.ficha-lista li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ficha-lista span:not(.estado) { color: var(--mute); font-size: .8125rem; }
+.ficha-lista small { color: var(--gold-l); font-size: .75rem; }
+.ficha-lista .estado { flex: none; }
+.ficha-lista .vacio { color: var(--mute); }
+.ficha-cliente { max-height: 88vh; overflow-y: auto; }
+.auto-bloque .set-f.wide { flex-basis: 100%; }

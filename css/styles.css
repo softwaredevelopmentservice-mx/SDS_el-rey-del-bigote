@@ -792,3 +792,30 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 .rapida-otras .btn { width: 100%; margin: 0 !important; }
 .rapida .guia-card > p { color: var(--mute); }
 .rapida-cambiar { display: block; width: 100%; margin-top: 12px; padding: 10px; border: 0; background: none; color: var(--gold-l); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Mis citas: solicitar cancelación */
+.mc-estado { grid-column: 1 / -1; margin: 6px 0 0; font-size: .8125rem; color: var(--mute); }
+.mc-estado.espera { color: var(--gold-l); font-weight: 600; }
+.mc-cancelar { grid-column: 1 / -1; justify-self: start; margin-top: 6px; padding: 4px 0; border: 0; background: none; color: #f08a8e; font: inherit; font-size: .8125rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mc-form { grid-column: 1 / -1; margin-top: 10px; }
+.mc-form .field { margin-bottom: 6px; }
+.mc-form .field input { min-height: 44px; font-size: .9375rem; width: 100%; }
+.mc-nota { margin: 0 0 10px; color: var(--mute); font-size: .8rem; }
+.mc-acc { display: flex; gap: 8px; flex-wrap: wrap; }
+.mc-form .err { margin: 8px 0 0; color: #f06a6f; font-size: .8125rem; }
+.mc-form .err:empty { display: none; }
+
+/* Bandeja de avisos */
+.bandeja-t { margin-top: 26px; display: flex; align-items: center; gap: 8px; }
+.bandeja-n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--gold); color: var(--on-gold); font-size: .75rem; display: inline-grid; place-items: center; letter-spacing: 0; }
+.bandeja { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.bandeja li a { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: var(--ink-3); border: 1px solid var(--line); color: inherit; text-decoration: none; }
+.bandeja li.nuevo a { border-color: rgba(217,178,74,.6); background: rgba(217,178,74,.07); }
+.bj-ico { font-size: 1.25rem; line-height: 1.2; }
+.bj-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bj-txt b { font-size: .95rem; }
+.bj-txt span { color: var(--white); opacity: .85; font-size: .875rem; line-height: 1.4; }
+.bj-txt small { color: var(--mute); font-size: .75rem; }
+.bj-img { width: 56px; height: 56px; flex: none; border-radius: 8px; object-fit: cover; }
+.bj-vacia { color: var(--mute); font-size: .9rem; padding: 6px 0; }
+.tab-badge:not(.tab-dot) { min-width: 18px; }

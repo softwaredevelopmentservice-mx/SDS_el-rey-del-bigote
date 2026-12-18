@@ -72,7 +72,7 @@
     const r = await A.api("clientes").catch(() => ({ ok: false }));
     if (!r.ok) { ul.innerHTML = `<li class="vacio">${A.esc(A.errText(r.error))}</li>`; return; }
     $("#clientesN").textContent = r.clientes.length ? `(${r.clientes.length})` : "";
-    ul.innerHTML = r.clientes.length ? r.clientes.map((c) => `<li>
+    ul.innerHTML = r.clientes.length ? r.clientes.map((c) => `<li data-cliente="${A.esc(c.id)}" tabindex="0" role="button" aria-label="Ver a ${A.esc(c.nombre)}">
         <div><strong>${A.esc(c.nombre)} ${A.esc(c.apellidos)}</strong>
         <small>${c.citas} ${c.citas === 1 ? "cita" : "citas"}${c.nacimiento ? ` · ${edad(c.nacimiento)} años` : ""}${cumpleProximo(c.nacimiento) ? " · 🎂 cumple esta semana" : ""}</small></div>
         <span class="${c.avisos ? "pill-on" : "pill-off"}">${c.avisos ? "Avisos" : "Sin avisos"}</span>
@@ -89,10 +89,10 @@
   function bloquear() {
     $("#autoPanel").querySelectorAll(".auto-bloque").forEach((b) => {
       const on = b.querySelector("input[type=checkbox]").checked;
-      b.querySelectorAll("select").forEach((s) => { s.disabled = !on; });
+      b.querySelectorAll("select, textarea").forEach((s) => { s.disabled = !on; });
     });
   }
-  ["#aRecOn", "#aRutOn"].forEach((s) => $(s).addEventListener("change", bloquear));
+  ["#aRecOn", "#aRutOn", "#aCumOn", "#aCanOn"].forEach((s) => $(s).addEventListener("change", bloquear));
   async function pintarAuto() {
     if (A.DEMO) { $("#autoPanel").hidden = true; $("#difusionPanel").hidden = true; return; }
     const r = await A.api("avisosConfig").catch(() => ({ ok: false }));
@@ -101,6 +101,10 @@
     $("#aRecOn").checked = rc.activo; $("#aRecDias").value = rc.dias; $("#aRecHora").value = rc.hora;
     $("#aRutOn").checked = rt.activo; $("#aRutDias").value = rt.dias; $("#aRutHora").value = rt.hora;
     $("#aRutVeces").value = rt.veces; $("#aRutSem").value = rt.semanas;
+    const cu = r.avisos.cumple, ca = r.avisos.cancelacion;
+    $("#aCumOn").checked = cu.activo; $("#aCumHora").value = cu.hora; $("#aCumMsg").value = cu.mensaje;
+    $("#aCanOn").checked = ca.activo; $("#aCanHoras").value = ca.horas;
+    pintarCampanas();
     $("#conAvisos").textContent = `${r.conAvisos} ${r.conAvisos === 1 ? "cliente" : "clientes"}`;
     bloquear();
   }
@@ -109,37 +113,116 @@
     const avisos = {
       recordatorio: { activo: $("#aRecOn").checked, dias: +$("#aRecDias").value, hora: +$("#aRecHora").value },
       rutina: { activo: $("#aRutOn").checked, dias: +$("#aRutDias").value, hora: +$("#aRutHora").value, veces: +$("#aRutVeces").value, semanas: +$("#aRutSem").value },
+      cumple: { activo: $("#aCumOn").checked, hora: +$("#aCumHora").value, mensaje: $("#aCumMsg").value.trim() },
+      cancelacion: { activo: $("#aCanOn").checked, horas: +$("#aCanHoras").value },
     };
     const r = await A.api("guardarAvisos", { avisos }).catch(() => ({ ok: false }));
     b.disabled = false;
     aMsg(r.ok ? "Guardado. Los siguientes avisos ya salen así." : A.errText(r.error));
   });
 
-  /* ---------- aviso a todos los clientes ---------- */
+  /* ---------- campañas y avisos a todos los clientes ---------- */
   const PLANTILLAS = {
-    cerrado: ["Hoy está cerrado", "Hoy no abrimos. Mañana te esperamos en el horario de siempre."],
-    temprano: ["Hoy cerramos temprano", "Hoy cerramos a las 5:00 pm. Aparta tu lugar antes."],
-    horario: ["Cambió el horario", "Nuevo horario: lunes a sábado de 10:00 am a 8:00 pm. Revísalo en la app."],
-    otro: ["", ""],
+    producto: ["producto", "tienda", "Llegó algo nuevo", "Ya está en la tienda. Apártalo en la app y recógelo en la barbería."],
+    corte: ["corte", "reserva", "El corte de moda", "Ya lo hacemos en la barbería. Aparta tu lugar y pídelo."],
+    promo: ["promo", "promos", "Promoción de la semana", "Esta semana tu corte trae algo extra. Revisa la promo del día."],
+    cerrado: ["aviso", "inicio", "Hoy está cerrado", "Hoy no abrimos. Mañana te esperamos en el horario de siempre."],
+    temprano: ["aviso", "reserva", "Hoy cerramos temprano", "Hoy cerramos a las 5:00 pm. Aparta tu lugar antes."],
+    horario: ["aviso", "inicio", "Cambió el horario", "Nuevo horario: lunes a sábado de 10:00 am a 8:00 pm. Revísalo en la app."],
+    otro: ["aviso", "inicio", "", ""],
   };
+  let difTipo = "aviso", difFoto = "";
+  function pintarFotoDif() {
+    $("#difFotoImg").hidden = !difFoto; if (difFoto) $("#difFotoImg").src = difFoto;
+    $("#difFotoQuitar").hidden = !difFoto;
+  }
   $("#difusionPanel").addEventListener("click", (e) => {
     const c = e.target.closest("[data-plantilla]");
     if (!c) return;
-    const [t, m] = PLANTILLAS[c.dataset.plantilla];
-    $("#difTitulo").value = t; $("#difCuerpo").value = m;
+    const [tipo, destino, t, m] = PLANTILLAS[c.dataset.plantilla];
+    difTipo = tipo;
+    $("#difTitulo").value = t; $("#difCuerpo").value = m; $("#difDestino").value = destino;
     document.querySelectorAll("[data-plantilla]").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
-    (t ? $("#difCuerpo") : $("#difTitulo")).focus();
+    $("#difTitulo").focus();
   });
+  $("#difFoto").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f || !/^image\//.test(f.type)) return;
+    $("#difMsg").textContent = "Subiendo foto…";
+    try {
+      const dataUrl = await new Promise((res, rej) => {
+        const url = URL.createObjectURL(f), img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement("canvas");
+          cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          URL.revokeObjectURL(url); res(cv.toDataURL("image/jpeg", 0.82));
+        };
+        img.onerror = () => rej(new Error("imagen")); img.src = url;
+      });
+      const r = await A.api("subirFoto", { nombre: "campana", tipo: "image/jpeg", datos: dataUrl.split(",")[1] });
+      if (!r.ok) throw new Error(r.error);
+      difFoto = r.foto; pintarFotoDif(); $("#difMsg").textContent = "";
+    } catch (err) { $("#difMsg").textContent = err.message === "grande" ? "La foto pesa demasiado." : "No se pudo subir la foto."; }
+  });
+  $("#difFotoQuitar").addEventListener("click", () => { difFoto = ""; pintarFotoDif(); });
   $("#difEnviar").addEventListener("click", async (e) => {
     const titulo = $("#difTitulo").value.trim(), cuerpo = $("#difCuerpo").value.trim();
     if (titulo.length < 3 || cuerpo.length < 3) { $("#difMsg").textContent = "Escribe un título y el mensaje."; return; }
-    if (!confirm(`¿Mandar este aviso a ${$("#conAvisos").textContent}?\n\n${titulo}\n${cuerpo}`)) return;
+    if (!confirm(`¿Mandar a tus clientes?\n\n${titulo}\n${cuerpo}`)) return;
     const b = e.currentTarget; b.disabled = true; $("#difMsg").textContent = "Mandando…";
-    const r = await A.api("difundir", { titulo, cuerpo }).catch(() => ({ ok: false }));
+    const r = await A.api("campana", { tipo: difTipo, destino: $("#difDestino").value, titulo, cuerpo, imagen: difFoto }).catch(() => ({ ok: false }));
     b.disabled = false;
-    $("#difMsg").textContent = r.ok ? `Listo: le llegó a ${r.enviadas} ${r.enviadas === 1 ? "teléfono" : "teléfonos"}.`
-      : r.error === "limite" ? "Ya mandaste 6 avisos hoy. Mañana puedes mandar más." : A.errText(r.error);
-    if (r.ok) { $("#difTitulo").value = ""; $("#difCuerpo").value = ""; }
+    $("#difMsg").textContent = r.ok ? `Listo: llegó a ${r.enviadas} ${r.enviadas === 1 ? "teléfono" : "teléfonos"} y quedó en la bandeja de ${r.registrados} ${r.registrados === 1 ? "cliente" : "clientes"}.`
+      : r.error === "limite" ? "Ya mandaste 6 hoy. Mañana puedes mandar más." : A.errText(r.error);
+    if (r.ok) { $("#difTitulo").value = ""; $("#difCuerpo").value = ""; difFoto = ""; pintarFotoDif(); pintarCampanas(); }
+  });
+  const ETQ = { aviso: "Aviso", producto: "Producto", corte: "Corte", promo: "Promo" };
+  async function pintarCampanas() {
+    const r = await A.api("campanas").catch(() => ({ ok: false }));
+    const ul = $("#campanasLista");
+    if (!r.ok) { ul.innerHTML = ""; return; }
+    ul.innerHTML = r.campanas.length ? r.campanas.map((c) => `<li>${c.imagen ? `<img src="${A.esc(c.imagen)}" alt="">` : ""}
+      <div><b>${A.esc(c.titulo)}</b><span>${A.esc(c.cuerpo)}</span><small>${ETQ[c.tipo] || "Aviso"} · ${A.esc(c.creado)} · llegó a ${c.enviadas} de ${c.clientes} clientes</small></div></li>`).join("")
+      : `<li class="vacio">Aún no mandas ninguna.</li>`;
+  }
+
+  /* ---------- ficha del cliente ---------- */
+  const fmtFecha = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short", year: "numeric" }); };
+  const hora12 = (hh) => { const [h, m] = hh.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
+  async function abrirFicha(id) {
+    const f = $("#ficha");
+    $("#fichaBody").innerHTML = A.loading("Cargando…");
+    f.hidden = false; document.body.style.overflow = "hidden";
+    f.querySelector(".sheet-card").focus();
+    const r = await A.api("fichaCliente", { id }).catch(() => ({ ok: false }));
+    if (!r.ok) { $("#fichaBody").innerHTML = `<p class="err">${A.esc(A.errText(r.error))}</p>`; return; }
+    const c = r.cliente, z = r.resumen;
+    $("#fichaBody").innerHTML = `
+      <h2 id="fichaT">${A.esc(c.nombre)} ${A.esc(c.apellidos)}</h2>
+      <p class="sheet-who">${c.telefono.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")}${c.nacimiento ? ` · cumple el ${fmtFecha(c.nacimiento).replace(/^\w+\.?,?\s*/, "").replace(/\s+de\s+\d{4}$|\s+\d{4}$/, "")} (${edad(c.nacimiento)} años)` : ""} · ${c.avisos ? "avisos activos" : "sin avisos"}</p>
+      <div class="ficha-stats">
+        <div><b>${z.visitas}</b><span>visitas</span></div>
+        <div><b>$${(z.gastoCitas + z.gastoTienda).toLocaleString("es-MX")}</b><span>gastado</span></div>
+        <div><b>${z.ultimaVisita ? fmtFecha(z.ultimaVisita).replace(/\s+de\s+\d{4}$|\s+\d{4}$/, "") : "—"}</b><span>última visita</span></div>
+      </div>
+      <p class="ficha-linea">${z.favorito ? `Suele pedir: <b>${A.esc(z.favorito)}</b> · ` : ""}${z.proximas} próximas · ${z.noVino} no vino · ${z.canceladas} canceladas · cliente desde ${A.esc(String(c.creado).slice(0, 10))}</p>
+      <a class="btn btn-whats" href="${A.waLink(c.telefono, `Hola ${c.nombre}, te escribimos de ${C.nombre || "la barbería"}.`)}" target="_blank" rel="noopener">WhatsApp</a>
+      <h3 class="ficha-sub">Citas</h3>
+      <ul class="ficha-lista">${r.citas.length ? r.citas.map((x) => `<li><span class="estado estado-${A.esc(x.estado.replace(/\s+/g, "-"))}">${A.esc(x.estado)}</span>
+        <div><b>${fmtFecha(x.fecha)} · ${hora12(x.hora)}</b><span>${A.esc(x.servicio)} · $${x.precio}</span>
+        ${x.respuesta ? `<small>Motivo: ${A.esc(x.respuesta)}</small>` : ""}${x.solicitud === "pendiente" ? `<small>Pidió cancelar</small>` : ""}</div></li>`).join("") : `<li class="vacio">Sin citas.</li>`}</ul>
+      <h3 class="ficha-sub">Pedidos de la tienda</h3>
+      <ul class="ficha-lista">${r.pedidos.length ? r.pedidos.map((p) => `<li><span class="estado">${A.esc(p.estado)}</span>
+        <div><b>${A.esc(p.creado)} · $${p.total}</b><span>${A.esc(p.detalle).replace(/\n/g, " · ")}</span></div></li>`).join("") : `<li class="vacio">Sin pedidos.</li>`}</ul>`;
+  }
+  function cerrarFicha() { $("#ficha").hidden = true; document.body.style.overflow = ""; }
+  $("#ficha").addEventListener("click", (e) => { if (e.target.id === "ficha" || e.target.closest("[data-cerrar-ficha]")) cerrarFicha(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarFicha(); });
+  $("#clientesLista").addEventListener("click", (e) => {
+    const li = e.target.closest("[data-cliente]");
+    if (li && !e.target.closest("a")) abrirFicha(li.dataset.cliente);
   });
 
   new MutationObserver(() => { if (!sec.hidden) { pintarAvisos(); pintarClientes(); pintarAuto(); } }).observe(sec, { attributes: true, attributeFilter: ["hidden"] });

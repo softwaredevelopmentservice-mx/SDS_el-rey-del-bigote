@@ -3,7 +3,7 @@
    - CSS, JS, imágenes y fuentes: primero la copia guardada, y se actualiza por detrás.
    - La API (otro dominio) nunca se guarda: citas, pedidos y piezas siempre van en vivo.
    Al cambiar archivos del sitio, sube VERSION para que los celulares tomen lo nuevo. */
-const VERSION = "rdb-2026-12-18u";
+const VERSION = "rdb-2026-12-18w";
 const BASE = [
   "./", "index.html", "admin.html", "css/styles.css", "css/admin.css",
   "js/config.js", "js/negocio.js", "js/tienda.js", "js/app.js", "js/tienda-ui.js", "js/pantallas.js", "js/pwa.js", "js/avisos.js", "js/cuenta.js",
@@ -59,6 +59,7 @@ self.addEventListener("push", (e) => {
     body: m.cuerpo || "",
     icon: (m.url || "").startsWith("/admin") ? "assets/panel-192.png" : "assets/app-192.png",
     badge: "assets/badge-96.png",
+    image: m.imagen || undefined,
     tag: m.tag || undefined,
     renotify: !!m.tag,
     data: { url: m.url || "/" },
