@@ -365,13 +365,13 @@
          <button type="button" class="btn btn-red btn-lg" data-r="si">Sí, apártala</button>
          <div class="rapida-otras"><button type="button" class="btn btn-line" data-r="hora">Prefiero otra hora</button>
          <button type="button" class="btn btn-line" data-r="dia">Prefiero otro día</button></div>
-         <button type="button" class="rapida-cambiar" data-r="servicio">Cambiar servicio (solo barba, otro corte…)</button>
+         <button type="button" class="rapida-cambiar" data-r="servicio">Seleccionar otro servicio</button>
          <p class="guia-nota" data-msg></p>`
       : `<h2 id="rapT">Ese horario ya lo ganaron</h2>${tarjeta}
          <p>Elige otra hora ese día o cambia de día.</p>
          <div class="rapida-otras"><button type="button" class="btn btn-red" data-r="hora">Ver otras horas</button>
          <button type="button" class="btn btn-line" data-r="dia">Otro día</button></div>
-         <button type="button" class="rapida-cambiar" data-r="servicio">Cambiar servicio</button>`);
+         <button type="button" class="rapida-cambiar" data-r="servicio">Seleccionar otro servicio</button>`);
     document.body.appendChild(d);
     document.body.style.overflow = "hidden";
     d.addEventListener("click", async (e) => {
