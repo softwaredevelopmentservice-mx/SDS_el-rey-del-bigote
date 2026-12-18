@@ -256,3 +256,18 @@
 .clientes-lista small { color: var(--mute); }
 .clientes-lista .vacio { display: block; color: var(--mute); }
 @media (max-width: 520px) { .clientes-lista li { grid-template-columns: 1fr auto; } .clientes-lista li .btn { grid-column: 1 / -1; } }
+
+/* Avisar a clientes y tiempos de avisos */
+.chips-aviso { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chip-a { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--ink-3); color: var(--white); font: inherit; font-weight: 600; font-size: .875rem; cursor: pointer; }
+.chip-a[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.aviso-form { margin-bottom: 14px; }
+.auto-bloque { padding: 14px 0; border-top: 1px solid var(--line); }
+.auto-bloque .toggle { margin-bottom: 12px; }
+.auto-bloque .set-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.auto-bloque .set-f { flex: 1 1 140px; }
+.auto-bloque .set-note { margin: 10px 0 0; }
+#autoPanel > .btn, #difusionPanel > .btn { margin-top: 6px; }
+.set-f em { font-style: normal; font-weight: 500; }
+.aviso-form { display: flex; flex-direction: column; gap: 12px; }
+.aviso-form .set-f { flex: none; } .auto-bloque select:disabled { opacity: .45; cursor: not-allowed; }

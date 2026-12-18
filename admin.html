@@ -100,6 +100,47 @@
         <div class="avisos-acc" id="avisosAcc"></div>
         <p class="sync" id="avisosMsg" aria-live="polite"></p>
       </section>
+      <section class="set-card" id="difusionPanel">
+        <h2>Avisar a tus clientes</h2>
+        <p class="set-note">Le llega a todos los que tienen avisos activos (<b id="conAvisos">…</b>). Úsalo para cierres, cambios de horario o algo importante, no para publicidad diaria.</p>
+        <div class="chips-aviso" role="group" aria-label="Textos listos">
+          <button type="button" class="chip-a" data-plantilla="cerrado">Hoy está cerrado</button>
+          <button type="button" class="chip-a" data-plantilla="temprano">Hoy cerramos temprano</button>
+          <button type="button" class="chip-a" data-plantilla="horario">Cambió el horario</button>
+          <button type="button" class="chip-a" data-plantilla="otro">Otro</button>
+        </div>
+        <div class="set-grid aviso-form">
+          <label class="set-f wide"><span>Título <em>(corto)</em></span><input type="text" id="difTitulo" maxlength="40" placeholder="Ej. Hoy cerramos temprano"></label>
+          <label class="set-f wide"><span>Mensaje</span><textarea id="difCuerpo" rows="3" maxlength="180" placeholder="Ej. Hoy cerramos a las 5:00 pm. Mañana abrimos normal."></textarea></label>
+        </div>
+        <button type="button" class="btn btn-red" id="difEnviar">Mandar aviso</button>
+        <p class="sync" id="difMsg" aria-live="polite"></p>
+      </section>
+
+      <section class="set-card" id="autoPanel">
+        <h2>Avisos automáticos</h2>
+        <p class="set-note">Cuándo se manda cada aviso a tus clientes. Nunca salen después de las 9:00 pm.</p>
+        <div class="auto-bloque">
+          <label class="toggle"><input type="checkbox" id="aRecOn"><span class="toggle-ui" aria-hidden="true"></span><b>Recordatorio de cita</b></label>
+          <div class="set-grid">
+            <label class="set-f"><span>Cuándo</span><select id="aRecDias"><option value="0">El mismo día</option><option value="1">1 día antes</option><option value="2">2 días antes</option></select></label>
+            <label class="set-f"><span>A partir de las</span><select id="aRecHora" data-horas></select></label>
+          </div>
+        </div>
+        <div class="auto-bloque">
+          <label class="toggle"><input type="checkbox" id="aRutOn"><span class="toggle-ui" aria-hidden="true"></span><b>“Tu horario de siempre está libre”</b></label>
+          <div class="set-grid">
+            <label class="set-f"><span>Cuántos días antes</span><select id="aRutDias"><option value="1">1 día antes</option><option value="2">2 días antes</option><option value="3">3 días antes</option><option value="4">4 días antes</option></select></label>
+            <label class="set-f"><span>A partir de las</span><select id="aRutHora" data-horas></select></label>
+            <label class="set-f"><span>Cliente de rutina si vino</span><select id="aRutVeces"><option value="2">2 veces</option><option value="3">3 veces</option><option value="4">4 veces</option><option value="5">5 veces</option><option value="6">6 veces</option></select></label>
+            <label class="set-f"><span>En las últimas</span><select id="aRutSem"><option value="4">4 semanas</option><option value="6">6 semanas</option><option value="8">8 semanas</option><option value="10">10 semanas</option><option value="12">12 semanas</option><option value="16">16 semanas</option></select></label>
+          </div>
+          <p class="set-note">Mismo día de la semana y misma hora.</p>
+        </div>
+        <button type="button" class="btn btn-red" id="autoGuardar">Guardar avisos</button>
+        <p class="sync" id="autoMsg" aria-live="polite"></p>
+      </section>
+
       <section class="set-card" id="clientesPanel">
         <h2>Clientes registrados <span class="cnt" id="clientesN"></span></h2>
         <p class="set-note">Los que crearon su cuenta en el sitio. Con avisos activos les llega el recordatorio un día antes y, si vienen siempre el mismo día, cuando su horario está libre.</p>

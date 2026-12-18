@@ -82,5 +82,65 @@
   }
 
   if (window.AVISOS && C.apiUrl && !A.DEMO) window.AVISOS.llave(C.apiUrl).catch(() => {}); // lista antes del toque
-  new MutationObserver(() => { if (!sec.hidden) { pintarAvisos(); pintarClientes(); } }).observe(sec, { attributes: true, attributeFilter: ["hidden"] });
+  /* ---------- avisos automáticos: tiempos ---------- */
+  const h12 = (h) => `${((h + 11) % 12) + 1}:00 ${h < 12 ? "am" : "pm"}`;
+  document.querySelectorAll("[data-horas]").forEach((s) => { for (let h = 7; h <= 20; h++) s.add(new Option(h12(h), String(h))); });
+  const aMsg = (t) => { $("#autoMsg").textContent = t || ""; };
+  function bloquear() {
+    $("#autoPanel").querySelectorAll(".auto-bloque").forEach((b) => {
+      const on = b.querySelector("input[type=checkbox]").checked;
+      b.querySelectorAll("select").forEach((s) => { s.disabled = !on; });
+    });
+  }
+  ["#aRecOn", "#aRutOn"].forEach((s) => $(s).addEventListener("change", bloquear));
+  async function pintarAuto() {
+    if (A.DEMO) { $("#autoPanel").hidden = true; $("#difusionPanel").hidden = true; return; }
+    const r = await A.api("avisosConfig").catch(() => ({ ok: false }));
+    if (!r.ok) { aMsg(A.errText(r.error)); return; }
+    const { recordatorio: rc, rutina: rt } = r.avisos;
+    $("#aRecOn").checked = rc.activo; $("#aRecDias").value = rc.dias; $("#aRecHora").value = rc.hora;
+    $("#aRutOn").checked = rt.activo; $("#aRutDias").value = rt.dias; $("#aRutHora").value = rt.hora;
+    $("#aRutVeces").value = rt.veces; $("#aRutSem").value = rt.semanas;
+    $("#conAvisos").textContent = `${r.conAvisos} ${r.conAvisos === 1 ? "cliente" : "clientes"}`;
+    bloquear();
+  }
+  $("#autoGuardar").addEventListener("click", async (e) => {
+    const b = e.currentTarget; b.disabled = true; aMsg("Guardando…");
+    const avisos = {
+      recordatorio: { activo: $("#aRecOn").checked, dias: +$("#aRecDias").value, hora: +$("#aRecHora").value },
+      rutina: { activo: $("#aRutOn").checked, dias: +$("#aRutDias").value, hora: +$("#aRutHora").value, veces: +$("#aRutVeces").value, semanas: +$("#aRutSem").value },
+    };
+    const r = await A.api("guardarAvisos", { avisos }).catch(() => ({ ok: false }));
+    b.disabled = false;
+    aMsg(r.ok ? "Guardado. Los siguientes avisos ya salen así." : A.errText(r.error));
+  });
+
+  /* ---------- aviso a todos los clientes ---------- */
+  const PLANTILLAS = {
+    cerrado: ["Hoy está cerrado", "Hoy no abrimos. Mañana te esperamos en el horario de siempre."],
+    temprano: ["Hoy cerramos temprano", "Hoy cerramos a las 5:00 pm. Aparta tu lugar antes."],
+    horario: ["Cambió el horario", "Nuevo horario: lunes a sábado de 10:00 am a 8:00 pm. Revísalo en la app."],
+    otro: ["", ""],
+  };
+  $("#difusionPanel").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-plantilla]");
+    if (!c) return;
+    const [t, m] = PLANTILLAS[c.dataset.plantilla];
+    $("#difTitulo").value = t; $("#difCuerpo").value = m;
+    document.querySelectorAll("[data-plantilla]").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
+    (t ? $("#difCuerpo") : $("#difTitulo")).focus();
+  });
+  $("#difEnviar").addEventListener("click", async (e) => {
+    const titulo = $("#difTitulo").value.trim(), cuerpo = $("#difCuerpo").value.trim();
+    if (titulo.length < 3 || cuerpo.length < 3) { $("#difMsg").textContent = "Escribe un título y el mensaje."; return; }
+    if (!confirm(`¿Mandar este aviso a ${$("#conAvisos").textContent}?\n\n${titulo}\n${cuerpo}`)) return;
+    const b = e.currentTarget; b.disabled = true; $("#difMsg").textContent = "Mandando…";
+    const r = await A.api("difundir", { titulo, cuerpo }).catch(() => ({ ok: false }));
+    b.disabled = false;
+    $("#difMsg").textContent = r.ok ? `Listo: le llegó a ${r.enviadas} ${r.enviadas === 1 ? "teléfono" : "teléfonos"}.`
+      : r.error === "limite" ? "Ya mandaste 6 avisos hoy. Mañana puedes mandar más." : A.errText(r.error);
+    if (r.ok) { $("#difTitulo").value = ""; $("#difCuerpo").value = ""; }
+  });
+
+  new MutationObserver(() => { if (!sec.hidden) { pintarAvisos(); pintarClientes(); pintarAuto(); } }).observe(sec, { attributes: true, attributeFilter: ["hidden"] });
 })();
