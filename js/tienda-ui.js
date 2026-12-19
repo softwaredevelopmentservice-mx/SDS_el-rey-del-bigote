@@ -236,9 +236,25 @@
           <strong>${l.total < l.base ? `<s>${money(l.base)}</s>` : ""}${money(l.total)}</strong></span>
       </li>`).join("");
     const combo = hayCombo();
-    $("#cartCombo").hidden = !combo;
-    if (!combo) state.conCorte = false;
+    const cli = window.CUENTA && window.CUENTA.cliente();
+    // El precio con corte es beneficio de la cuenta: sin sesión se invita a crearla.
+    $("#cartCombo").hidden = !combo || !cli;
+    if (!combo || !cli) state.conCorte = false;
     $("#conCorte").checked = state.conCorte;
+    const unete = $("#cartUnete");
+    if (!cli) {
+      const ej = combo ? q.lineas.map((l) => l.p).find((p) => p.promo && p.promo.tipo === "combo") : null;
+      unete.innerHTML = ej
+        ? `<b>Con tu cuenta te llevas ${esc(ej.nombre)} a ${money(ej.promo.valor)}</b><span>si la recoges el día de tu corte. Créala en menos de un minuto.</span>
+           <div class="unete-acc"><button type="button" class="btn btn-red btn-sm" data-unete="nueva">Crear cuenta</button><button type="button" class="btn btn-line btn-sm" data-unete="entrar">Ya tengo cuenta</button></div>`
+        : `<b>¿Tienes cuenta?</b><span>Entra y ya no escribes tus datos. Si no tienes, créala en un minuto: precio especial con tu corte y avisos de tus citas.</span>
+           <div class="unete-acc"><button type="button" class="btn btn-line btn-sm" data-unete="entrar">Entrar</button><button type="button" class="btn btn-line btn-sm" data-unete="nueva">Crear cuenta</button></div>`;
+    }
+    unete.hidden = !!cli;
+    // Con sesión: sus datos ya están; solo se muestran.
+    $("#cartCuenta").hidden = !cli;
+    $("#cNameBox").hidden = !!cli; $("#cPhoneBox").hidden = !!cli;
+    if (cli) $("#cartCuenta").innerHTML = `A nombre de <b>${esc(cli.nombre)} ${esc(cli.apellidos)}</b> · ${esc(cli.telefono.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3"))}`;
     $("#cartSub").textContent = money(q.subtotal);
     $("#cartSaveRow").hidden = !q.ahorro;
     $("#cartSave").textContent = "−" + money(q.ahorro);
@@ -268,6 +284,7 @@
   const cleanPhone = (v) => { let d = String(v).replace(/\D/g, ""); if (d.length === 12 && d.startsWith("52")) d = d.slice(2); return d; };
 
   function validar() {
+    if (window.CUENTA && window.CUENTA.cliente()) return true; // con sesión sus datos ya están
     let ok = true;
     const name = $("#cName"), phone = $("#cPhone");
     if (name.value.trim().length < 2) { $("#cNameErr").textContent = "Escribe tu nombre para apartar el pedido."; name.setAttribute("aria-invalid", "true"); ok = false; }
@@ -287,6 +304,8 @@
       items: cotizacion().items, conCorte: state.conCorte,
       nombre: $("#cName").value.trim(), telefono: cleanPhone($("#cPhone").value), nota: $("#cNote").value.trim(),
     };
+    const cli = window.CUENTA && window.CUENTA.cliente();
+    if (cli) { datos.nombre = `${cli.nombre} ${cli.apellidos}`.trim(); datos.telefono = cli.telefono; }
     const btn = $("#cartSend");
     state.enviando = true; btn.disabled = true; btn.textContent = "Apartando…";
     try {
@@ -373,6 +392,16 @@
     $("#cartWhats").addEventListener("click", () => setTimeout(cerrarCarrito, 500));
     $("#cart").addEventListener("click", (e) => { if (e.target.id === "cart") cerrarCarrito(); });
     $("#conCorte").addEventListener("change", (e) => { state.conCorte = e.target.checked; renderCart(); renderFab(); });
+    // Invitación a crear cuenta / entrar desde el carrito
+    $("#cartUnete").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-unete]");
+      if (!b) return;
+      cerrarCarrito();
+      if (window.CUENTA) window.CUENTA.pestana(b.dataset.unete === "nueva");
+      location.hash = "#cuenta";
+    });
+    // al entrar o salir de la cuenta, el carrito se vuelve a pintar
+    document.addEventListener("cuenta", () => { if (!$("#cart").hidden) renderCart(); });
     $("#cartForm").addEventListener("submit", enviar);
     $("#cPhone").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/[^\d\s+]/g, ""); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") { cerrarFicha(); cerrarCarrito(); } });

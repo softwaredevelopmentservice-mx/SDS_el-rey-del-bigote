@@ -262,7 +262,9 @@ window.TIENDA = (function () {
   /** Manda el pedido. En demo lo resuelve aquí mismo. */
   async function pedir(datos) {
     if (!C.apiUrl) { await new Promise((r) => setTimeout(r, 400)); return demo.crearPedido(datos); }
-    const res = await fetch(C.apiUrl, { method: "POST", body: JSON.stringify({ action: "pedido", pedido: datos }) });
+    // con sesión se manda su token: el pedido va a su nombre y aplica el precio con corte
+    const cliente = window.CUENTA && window.CUENTA.token() || undefined;
+    const res = await fetch(C.apiUrl, { method: "POST", body: JSON.stringify({ action: "pedido", pedido: datos, cliente }) });
     return res.json();
   }
 

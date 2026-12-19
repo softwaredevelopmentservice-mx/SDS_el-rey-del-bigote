@@ -819,3 +819,16 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 .bj-img { width: 56px; height: 56px; flex: none; border-radius: 8px; object-fit: cover; }
 .bj-vacia { color: var(--mute); font-size: .9rem; padding: 6px 0; }
 .tab-badge:not(.tab-dot) { min-width: 18px; }
+
+/* Invitación a crear cuenta y beneficios */
+.beneficios { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.beneficios li { position: relative; padding-left: 28px; color: var(--white); opacity: .9; }
+.beneficios li::before { content: ""; position: absolute; left: 0; top: .15em; width: 18px; height: 18px; border-radius: 50%; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e0f12' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E") center / 11px no-repeat; }
+.unete { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; margin: 14px 0; border-radius: 12px; background: rgba(217,178,74,.09); border: 1px solid rgba(217,178,74,.5); text-align: left; }
+.unete b { font-size: .95rem; }
+.unete span { color: var(--white); opacity: .85; font-size: .875rem; line-height: 1.45; }
+.unete .btn { margin-top: 6px; }
+.unete-acc { display: flex; gap: 8px; flex-wrap: wrap; }
+.done-card .unete .btn { width: 100%; }
+.cart-cuenta { margin: 0 0 14px; padding: 12px 14px; border-radius: var(--r); background: var(--ink-3); border: 1px solid var(--line); color: var(--mute); font-size: .9rem; }
+.cart-cuenta b { color: var(--white); }

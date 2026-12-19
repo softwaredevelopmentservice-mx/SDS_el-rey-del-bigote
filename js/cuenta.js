@@ -351,6 +351,15 @@
     token: () => sesion && sesion.token,
     cliente: () => sesion && sesion.cliente,
     pestana,
+    /** Llena el registro con lo que ya escribió al apartar (nombre completo y WhatsApp). */
+    prellenar({ nombre, telefono } = {}) {
+      pestana(true);
+      const f = $("#formRegistro"), partes = String(nombre || "").trim().split(/\s+/);
+      if (partes[0] && !f.elements.nombre.value) f.elements.nombre.value = partes[0];
+      if (partes.length > 1 && !f.elements.apellidos.value) f.elements.apellidos.value = partes.slice(1).join(" ");
+      if (telefono && !f.elements.telefono.value) f.elements.telefono.value = telefono;
+      setTimeout(() => { const v = [...f.elements].find((x) => x.name && !x.value && x.type !== "submit"); if (v) v.focus(); }, 400);
+    },
   };
 
   /* ---------- bienvenida: la primera vez que abre la app instalada ----------

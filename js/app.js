@@ -459,6 +459,10 @@
       `• ${cita.servicio}\n• ${dayLong(d)} a las ${fmt12(cita.hora)}\n• Total: ${money(cita.precio)}` +
       (cita.promo ? `\n• Promo: ${cita.promo}` : "") + (cita.nota ? `\n• Nota: ${cita.nota}` : "");
     $("#doneWhats").href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg)}`;
+    // Sin cuenta: invitación a crearla con los mismos datos (las citas se ligan por su WhatsApp).
+    const sinCuenta = !(window.CUENTA && window.CUENTA.cliente());
+    $("#doneUnete").hidden = !sinCuenta;
+    if (sinCuenta) $("#doneUnete").dataset.datos = JSON.stringify({ nombre: cita.nombre, telefono: cita.telefono });
     $("#doneText").innerHTML = `Te esperamos el <strong>${esc(dayLong(d))}</strong> a las <strong>${fmt12(cita.hora)}</strong> con <strong>${esc(cita.barberoNombre)}</strong>.` +
       (cita.promo ? ` Ese día te toca <strong>${esc(cita.promo.toLowerCase())}</strong>.` : "") + " Manda la confirmación para que te tenga en su lista.";
     lastFocus = document.activeElement;
@@ -467,6 +471,14 @@
     $(".done-card").focus();
     confetti();
   }
+  $("#doneUnete").addEventListener("click", (e) => {
+    if (!e.target.closest("[data-unete]")) return;
+    let d = {};
+    try { d = JSON.parse($("#doneUnete").dataset.datos || "{}"); } catch (err) { /* */ }
+    closeDone();
+    if (window.CUENTA) window.CUENTA.prellenar(d);
+    location.hash = "#cuenta";
+  });
   function closeDone() {
     if ($("#done").hidden) return;
     $("#done").hidden = true;
