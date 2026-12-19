@@ -418,6 +418,7 @@
         const res = await fetch(C.apiUrl, { method: "POST", body: JSON.stringify({ action: "reservar", cita, cliente }) });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "No se pudo guardar");
+        cita.id = data.id;
       } else { const list = readLocal(); list.push(cita); writeLocal(list); }
       busyCache.clear();
       showDone(cita);
@@ -462,7 +463,13 @@
     // Sin cuenta: invitación a crearla con los mismos datos (las citas se ligan por su WhatsApp).
     const sinCuenta = !(window.CUENTA && window.CUENTA.cliente());
     $("#doneUnete").hidden = !sinCuenta;
-    if (sinCuenta) $("#doneUnete").dataset.datos = JSON.stringify({ nombre: cita.nombre, telefono: cita.telefono });
+    if (sinCuenta) {
+      $("#doneUnete").dataset.datos = JSON.stringify({ nombre: cita.nombre, telefono: cita.telefono, id: cita.id || "" });
+      $("#doneRecordar").hidden = !cita.id || !C.apiUrl;
+      $("#doneRecordar").disabled = false;
+      $("#doneRecordar").textContent = "Solo recuérdame esta cita";
+      $("#doneRecMsg").textContent = "";
+    }
     $("#doneText").innerHTML = `Te esperamos el <strong>${esc(dayLong(d))}</strong> a las <strong>${fmt12(cita.hora)}</strong> con <strong>${esc(cita.barberoNombre)}</strong>.` +
       (cita.promo ? ` Ese día te toca <strong>${esc(cita.promo.toLowerCase())}</strong>.` : "") + " Manda la confirmación para que te tenga en su lista.";
     lastFocus = document.activeElement;
@@ -471,6 +478,26 @@
     $(".done-card").focus();
     confetti();
   }
+  // "Solo recuérdame esta cita": aviso un día antes sin crear cuenta (ligado a su WhatsApp).
+  $("#doneRecordar").addEventListener("click", async (e) => {
+    const b = e.currentTarget, msg = $("#doneRecMsg");
+    let d = {};
+    try { d = JSON.parse($("#doneUnete").dataset.datos || "{}"); } catch (err) { /* */ }
+    const A = window.AVISOS;
+    if (A && A.estado() === "instalar-ios") { msg.textContent = "En iPhone primero instala la app; después te podemos avisar."; if (window.PWA) window.PWA.instalar(); return; }
+    b.disabled = true;
+    try {
+      const sub = await A.activar(() => A.llave(C.apiUrl)); // en el mismo toque (iPhone lo exige)
+      const r = await (await fetch(C.apiUrl, { method: "POST", body: JSON.stringify({ action: "invitado", op: "suscribir", cita: d.id, telefono: d.telefono, sub }) })).json();
+      if (!r.ok) throw new Error(r.error);
+      b.textContent = "Listo, te la recordamos";
+      msg.textContent = "Con tu cuenta también te avisamos cuando tu horario esté libre y tienes precio especial en productos.";
+    } catch (err) {
+      b.disabled = false;
+      msg.textContent = err.message === "bloqueado" ? "Los avisos están bloqueados en este teléfono. Actívalos en los ajustes del navegador."
+        : err.message === "no-soportado" ? "Este navegador no recibe avisos." : "No se pudo activar. Inténtalo otra vez.";
+    }
+  });
   $("#doneUnete").addEventListener("click", (e) => {
     if (!e.target.closest("[data-unete]")) return;
     let d = {};

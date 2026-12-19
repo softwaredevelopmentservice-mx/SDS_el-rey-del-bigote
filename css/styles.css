@@ -832,3 +832,5 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 .done-card .unete .btn { width: 100%; }
 .cart-cuenta { margin: 0 0 14px; padding: 12px 14px; border-radius: var(--r); background: var(--ink-3); border: 1px solid var(--line); color: var(--mute); font-size: .9rem; }
 .cart-cuenta b { color: var(--white); }
+.unete-msg { color: var(--gold-l); font-size: .8125rem; font-weight: 600; }
+.unete-msg:empty { display: none; }
