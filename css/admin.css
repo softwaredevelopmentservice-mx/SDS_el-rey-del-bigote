@@ -232,7 +232,7 @@
 
 /* ---------- Panel como app (celular o instalado) ---------- */
 .tabbar-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.login-instalar { width: min(420px, calc(100% - 32px)); margin: 18px auto 0; }
+.login-instalar { width: min(420px, calc(100% - 32px)); margin: 0 auto 18px; }
 @media (max-width: 760px) {
   .tabbar-panel:not([hidden]) { display: grid; }
   .admin #toShop, .admin #toSettings, .admin #shopBack, .admin #backToBoard { display: none; }
