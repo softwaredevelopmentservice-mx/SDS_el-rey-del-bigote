@@ -85,7 +85,7 @@
     if (!n) {
       return grande
         ? `<button type="button" class="btn btn-red btn-lg" data-add="${esc(p.id)}">Agregar al pedido</button>`
-        : `<button type="button" class="add-round" data-add="${esc(p.id)}" aria-label="Agregar ${esc(p.nombre)} a tu pedido"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
+        : `<button type="button" class="add-round" data-add="${esc(p.id)}" aria-label="Agregar ${esc(p.nombre)} a tu pedido"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M12 11.5v5M9.5 14h5"/></svg></button>`;
     }
     return stepperHTML(p, n);
   }
