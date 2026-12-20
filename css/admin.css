@@ -453,3 +453,9 @@
 .cfg-dia input[type="time"] { width: 0; font-size: .9rem; padding: 0 6px; text-align: center; }
 .cfg-dia input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
 .cfg-dia { gap: 6px; }
+.avisos-modal .sheet-card { text-align: center; }
+.avisos-modal .sheet-card h2 { margin: 10px 0 6px; }
+.avisos-modal .sheet-who { margin: 0 auto 14px; max-width: 36ch; }
+.avisos-campana.grande { width: 64px; height: 64px; border-radius: 18px; margin: 4px auto 0; font-size: 1.6rem; }
+.avisos-campana.grande svg { width: 32px; height: 32px; }
+.avisos-modal .avisos-banner-msg { margin-bottom: 10px; }

@@ -32,53 +32,119 @@
     }
   }
 
-  /* Arriba del panel, en cuanto entra: "Activa los avisos" (hasta que los active; "Después" lo oculta
-     solo mientras el panel siga abierto). En iPhone sin instalar no sale: primero va la invitación a instalar. */
+  /* Avisos apagados: la sesión dura 30 días, así que la ventana para activarlos sale cada vez que
+     abre el panel y cada vez que vuelve a Citas (el inicio), no solo al poner el PIN.
+     Si dice "Ahora no", queda el recordatorio arriba y el botón en Tu negocio.
+     En iPhone sin instalar no sale: primero va la invitación a instalar. */
   const banner = $("#panelAvisos");
-  const DESPUES = "rdb-panel-avisos-despues";
+  const DESPUES = "rdb-panel-avisos-despues"; // cerró también el recordatorio de arriba
+  const ses = { get: (k) => { try { return sessionStorage.getItem(k) === "1"; } catch (e) { return false; } },
+    set: (k) => { try { sessionStorage.setItem(k, "1"); } catch (e) { /* */ } } };
+  const faltanAvisos = () => {
+    const est = window.AVISOS ? window.AVISOS.estado() : "no-soportado";
+    return !A.DEMO && !$("#app").hidden && (est === "sin-permiso" || (est === "listo" && !yaActivo()));
+  };
+  const CAMPANA = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+  const ERR = { bloqueado: "Quedaron bloqueados. Actívalos en los ajustes del celular (Notificaciones).", "sin-permiso": "Hace falta tu permiso para avisarte.",
+    "sin-llave": "Falta configurar las llaves de avisos en la plataforma. Avísale a SDS." };
+
+  /** Activa en el mismo toque (en iPhone el permiso solo se pide dentro del gesto). */
+  async function activarYa(b, out) {
+    b.disabled = true; out.textContent = "";
+    try {
+      const sub = await window.AVISOS.activar(() => window.AVISOS.llave(C.apiUrl));
+      const r = await A.api("suscribirPush", { sub });
+      if (!r.ok) throw new Error(r.error);
+      marcar(true);
+      const p = await A.api("probarPush").catch(() => null);
+      pintarAvisos();
+      return p && p.enviadas ? "Te mandamos uno de prueba." : "Desde ahora te llegan aquí.";
+    } catch (err) {
+      b.disabled = false;
+      out.textContent = ERR[err.message] || A.errText(err.message);
+      return null;
+    }
+  }
+
+  let modal = null;
+  function abrirModal() {
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.className = "sheet avisos-modal";
+      modal.hidden = true;
+      modal.innerHTML = `<div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="avModT" tabindex="-1">
+        <span class="avisos-campana grande" aria-hidden="true">${CAMPANA}</span>
+        <h2 id="avModT">Activa los avisos</h2>
+        <p class="sheet-who">Te llega una notificación al momento de cada cita, pedido y solicitud de cancelación, aunque tengas el panel cerrado.</p>
+        <p class="avisos-banner-msg" role="status"></p>
+        <div class="sheet-foot"><button type="button" class="btn btn-line" data-ahora-no>Ahora no</button><button type="button" class="btn btn-red" data-activar-modal>Activar avisos</button></div>
+      </div>`;
+      document.body.appendChild(modal);
+      const cerrar = () => { modal.hidden = true; document.body.style.overflow = ""; pintarBanner(); };
+      modal.addEventListener("click", async (e) => {
+        if (e.target === modal || e.target.closest("[data-ahora-no]")) return cerrar();
+        const b = e.target.closest("[data-activar-modal]");
+        if (!b) return;
+        const ok = await activarYa(b, $(".avisos-banner-msg", modal));
+        if (ok) {
+          $(".sheet-card", modal).innerHTML = `<span class="avisos-campana grande" aria-hidden="true">✓</span><h2>Avisos activos</h2><p class="sheet-who">${ok}</p>
+            <div class="sheet-foot"><button type="button" class="btn btn-red" data-ahora-no>Listo</button></div>`;
+        }
+      });
+    }
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    $(".sheet-card", modal).focus();
+  }
+
   function pintarBanner() {
     if (!banner) return;
-    const est = window.AVISOS ? window.AVISOS.estado() : "no-soportado";
-    let despues = false;
-    try { despues = sessionStorage.getItem(DESPUES) === "1"; } catch (e) { /* */ }
-    const ver = !A.DEMO && !$("#app").hidden && !despues && (est === "sin-permiso" || (est === "listo" && !yaActivo()));
+    const ver = faltanAvisos() && !ses.get(DESPUES) && (!modal || modal.hidden);
     banner.hidden = !ver;
     if (!ver) return;
     banner.innerHTML = `<div class="avisos-banner">
-      <span class="avisos-campana" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span>
-      <div class="avisos-banner-txt"><b>Activa los avisos</b><span>Te avisamos al momento de cada cita, pedido y solicitud de cancelación.</span></div>
+      <span class="avisos-campana" aria-hidden="true">${CAMPANA}</span>
+      <div class="avisos-banner-txt"><b>Tus avisos están apagados</b><span>Actívalos para enterarte de cada cita y pedido al momento.</span></div>
       <button type="button" class="btn btn-red btn-sm" data-activar-banner>Activar</button>
       <button type="button" class="avisos-x" data-despues aria-label="Después">×</button>
       <p class="avisos-banner-msg" role="status"></p></div>`;
   }
+
+  /** En Citas (el inicio), con los avisos apagados: la ventana. Al volver a la app, solo si estuvo fuera un rato. */
+  let ultima = 0;
+  const enInicio = () => !$("#app").hidden && !$("#board").hidden;
+  function alEntrar() {
+    pintarBanner();
+    if (!faltanAvisos() || !enInicio() || (modal && !modal.hidden)) return;
+    if (document.querySelector(".sheet:not([hidden]):not(.avisos-modal), .sdsi-hoja:not([hidden])")) return; // no encimar otra ventana
+    ultima = Date.now();
+    setTimeout(() => { if (faltanAvisos() && enInicio()) abrirModal(); }, 700);
+  }
+
   if (banner) {
     banner.addEventListener("click", async (e) => {
-      if (e.target.closest("[data-despues]")) { try { sessionStorage.setItem(DESPUES, "1"); } catch (err) { /* */ } banner.hidden = true; return; }
+      if (e.target.closest("[data-despues]")) { ses.set(DESPUES); banner.hidden = true; return; }
       const b = e.target.closest("[data-activar-banner]");
       if (!b) return;
-      const out = banner.querySelector(".avisos-banner-msg");
-      b.disabled = true; out.textContent = "";
-      try {
-        // directo en el toque (en iPhone el permiso solo se pide dentro del gesto)
-        const sub = await window.AVISOS.activar(() => window.AVISOS.llave(C.apiUrl));
-        const r = await A.api("suscribirPush", { sub });
-        if (!r.ok) throw new Error(r.error);
-        marcar(true);
-        const p = await A.api("probarPush");
-        banner.innerHTML = `<div class="avisos-banner ok"><span class="avisos-campana" aria-hidden="true">✓</span><div class="avisos-banner-txt"><b>Avisos activos</b><span>${p && p.enviadas ? "Te mandamos uno de prueba." : "Desde ahora te llegan aquí."}</span></div></div>`;
+      const ok = await activarYa(b, $(".avisos-banner-msg", banner));
+      if (ok) {
+        banner.innerHTML = `<div class="avisos-banner ok"><span class="avisos-campana" aria-hidden="true">✓</span><div class="avisos-banner-txt"><b>Avisos activos</b><span>${ok}</span></div></div>`;
         setTimeout(() => { banner.hidden = true; }, 4000);
-        pintarAvisos();
-      } catch (err) {
-        b.disabled = false;
-        out.textContent = { bloqueado: "Quedaron bloqueados. Actívalos en los ajustes del celular (Notificaciones).", "sin-permiso": "Hace falta tu permiso para avisarte.",
-          "sin-llave": "Falta configurar las llaves de avisos en la plataforma. Avísale a SDS." }[err.message] || A.errText(err.message);
       }
     });
-    // se revisa al entrar con el PIN (cuando aparece el panel) y al volver a la app
-    new MutationObserver(pintarBanner).observe($("#app"), { attributes: true, attributeFilter: ["hidden"] });
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pintarBanner(); });
-    pintarBanner();
+    // al entrar con el PIN, al abrir la app y cada vez que regresa a Citas
+    new MutationObserver(alEntrar).observe($("#app"), { attributes: true, attributeFilter: ["hidden"] });
+    new MutationObserver(() => { if (!$("#board").hidden) alEntrar(); }).observe($("#board"), { attributes: true, attributeFilter: ["hidden"] });
+    // al volver a la app desde otra (si pasaron 2 minutos desde la última vez)
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - ultima > 2 * 60 * 1000) alEntrar(); else pintarBanner();
+    });
+    alEntrar();
   }
+  // Al salir (Salir), el recordatorio de arriba vuelve a salir aunque lo haya cerrado.
+  const salir = $("#logout");
+  if (salir) salir.addEventListener("click", () => { try { sessionStorage.removeItem(DESPUES); } catch (e) { /* */ } });
 
   $("#avisosAcc").addEventListener("click", async (e) => {
     const b = e.target.closest("button");
