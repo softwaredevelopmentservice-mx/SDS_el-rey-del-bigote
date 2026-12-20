@@ -127,7 +127,10 @@
     const body = Object.assign({ action: "admin", op, token: state.token }, payload);
     if (DEMO) { await new Promise((r) => setTimeout(r, 250)); return demoApi(op, JSON.parse(JSON.stringify(body))); }
     const res = await fetch(C.apiUrl, { method: "POST", body: JSON.stringify(body) });
-    return res.json();
+    const r = await res.json();
+    // La sesión ya no vale (pasaron los 30 días o se cerró en el servidor): se avisa y se pide el PIN.
+    if (r && r.error === "pin" && op !== "login" && state.token) sesionCerrada();
+    return r;
   }
 
   const ERRORES = {
@@ -156,6 +159,7 @@
       state.token = r.token;
       store.set(SESSION_KEY, r.token);
       store.set(SESSION_KEY + "-hasta", String(Date.now() + 30 * 864e5)); // dura 30 días (igual que en el servidor)
+      document.documentElement.classList.add("con-sesion");
       showApp();
     } catch (e) {
       state.token = "";
@@ -191,19 +195,42 @@
     if (location.hash && location.hash !== "#citas") setTimeout(rutaPanel, 0);
   }
 
-  /** Al abrir el panel con una sesión guardada, se revisa que siga viva antes de entrar. */
-  async function reanudar(token) {
+  /** Con una sesión guardada se entra directo al panel (sin pasar por el PIN); se revisa por detrás que
+      siga viva. Si ya no vale, sale el aviso de sesión cerrada. Sin internet se queda adentro. */
+  function reanudar(token) {
     state.token = token;
-    try {
-      const r = await api("config");
-      if (r.ok) { showApp(); return; }
-    } catch (e) { /* sin internet: se pide el PIN */ }
+    showApp();
+  }
+
+  /** Aviso fijo (no se puede cerrar): la sesión se cerró por seguridad y hay que volver a poner el PIN. */
+  function sesionCerrada() {
+    if (document.querySelector(".sesion-cerrada")) return;
+    const venc = +store.get(SESSION_KEY + "-hasta");
     state.token = "";
-    store.del(SESSION_KEY);
-    $("#pin").focus();
+    store.del(SESSION_KEY); store.del(SESSION_KEY + "-hasta");
+    document.documentElement.classList.remove("con-sesion");
+    const d = document.createElement("div");
+    d.className = "sheet sesion-cerrada";
+    d.innerHTML = `<div class="sheet-card" role="alertdialog" aria-modal="true" aria-labelledby="scT" aria-describedby="scD" tabindex="-1">
+      <span class="sc-candado" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+      <h2 id="scT">Tu sesión se cerró</h2>
+      <p class="sheet-who" id="scD">${venc && venc <= Date.now() ? "Pasaron los 30 días de tu sesión." : "Se cerró desde otro lugar o ya no era válida."} Por seguridad, escribe tu PIN para entrar de nuevo.</p>
+      <button type="button" class="btn btn-red btn-lg" data-entrar>Entrar con mi PIN</button></div>`;
+    document.body.appendChild(d);
+    document.body.style.overflow = "hidden";
+    // no se cierra tocando afuera ni con Escape: solo con el botón
+    d.addEventListener("keydown", (e) => { if (e.key === "Escape") e.preventDefault(); });
+    d.querySelector("[data-entrar]").addEventListener("click", () => {
+      d.remove(); document.body.style.overflow = "";
+      document.querySelectorAll(".sheet:not([hidden])").forEach((x) => { if (!x.classList.contains("sesion-cerrada")) x.hidden = true; });
+      logout();
+      setTimeout(() => $("#pin").focus(), 50);
+    });
+    d.querySelector("[data-entrar]").focus();
   }
 
   function logout() {
+    document.documentElement.classList.remove("con-sesion");
     if (state.token && !DEMO) api("logout").catch(() => {}); // cierra la sesión también en el servidor
     store.del(SESSION_KEY);
     state.token = ""; state.citas = [];
@@ -1035,6 +1062,8 @@
   if (DEMO) $("#demoHint").hidden = false;
   store.del(PIN_VIEJO_KEY);
   const saved = store.get(SESSION_KEY);
-  if (saved) reanudar(saved);
+  const hastaGuardado = +store.get(SESSION_KEY + "-hasta");
+  if (saved && hastaGuardado && hastaGuardado <= Date.now()) { state.token = saved; sesionCerrada(); } // venció estando cerrado
+  else if (saved) reanudar(saved);
   else $("#pin").focus();
 })();

@@ -502,3 +502,13 @@
 .confirmar-hoja .sheet-who { margin: 8px auto 18px; max-width: 36ch; }
 .confirmar-hoja .sheet-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .confirmar-hoja h2 { padding: 0 !important; margin: 0 auto; text-align: center; }
+
+/* Con sesión guardada no se asoma la pantalla del PIN al abrir */
+.con-sesion #login { display: none; }
+/* Sesión cerrada por seguridad: aviso fijo */
+.sesion-cerrada { z-index: 200; }
+.sesion-cerrada .sheet-card { text-align: center; }
+.sesion-cerrada h2 { padding: 0 !important; margin: 10px auto 6px; }
+.sesion-cerrada .sheet-who { margin: 0 auto 18px; max-width: 34ch; }
+.sesion-cerrada .btn-lg { width: 100%; }
+.sc-candado { width: 64px; height: 64px; margin: 4px auto 0; border-radius: 18px; display: grid; place-items: center; background: rgba(217,178,74,.14); color: var(--gold-l); }
