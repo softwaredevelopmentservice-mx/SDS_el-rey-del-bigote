@@ -3,11 +3,11 @@
    - CSS, JS, imágenes y fuentes: primero la copia guardada, y se actualiza por detrás.
    - La API (otro dominio) nunca se guarda: citas, pedidos y piezas siempre van en vivo.
    Al cambiar archivos del sitio, sube VERSION para que los celulares tomen lo nuevo. */
-const VERSION = "rdb-2026-12-18y";
+const VERSION = "rdb-2026-12-19a";
 const BASE = [
   "./", "index.html", "admin.html", "css/styles.css", "css/admin.css",
-  "js/config.js", "js/negocio.js", "js/tienda.js", "js/app.js", "js/tienda-ui.js", "js/pantallas.js", "js/pwa.js", "js/avisos.js", "js/cuenta.js",
-  "js/admin.js", "js/admin-tienda.js", "js/admin-clientes.js", "assets/logo.svg", "assets/icono.svg", "assets/app-192.png", "assets/panel-192.png", "assets/badge-96.png",
+  "js/config.js", "js/negocio.js", "js/tienda.js", "js/app.js", "js/tienda-ui.js", "js/pantallas.js", "js/pwa.js", "js/avisos.js", "js/cuenta.js", "js/splash.js",
+  "js/admin.js", "js/admin-tienda.js", "js/admin-clientes.js", "assets/logo.svg", "assets/icono.svg", "assets/app-192.png", "assets/panel-192.png", "assets/badge-96.png", "assets/productos-pomada-recorte.webp", "assets/productos-fussion-blue-recorte.webp",
 ];
 
 self.addEventListener("install", (e) => {
@@ -58,7 +58,7 @@ self.addEventListener("push", (e) => {
   e.waitUntil(self.registration.showNotification(titulo, {
     body: m.cuerpo || "",
     icon: (m.url || "").startsWith("/admin") ? "assets/panel-192.png" : "assets/app-192.png",
-    badge: "assets/badge-96.png",
+    badge: "assets/badge-96.png", "assets/productos-pomada-recorte.webp", "assets/productos-fussion-blue-recorte.webp",
     image: m.imagen || undefined,
     tag: m.tag || undefined,
     renotify: !!m.tag,

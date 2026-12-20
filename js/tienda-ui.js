@@ -63,6 +63,14 @@
     box.innerHTML = ["", ...cats].map((c) => `<button type="button" class="chip" aria-pressed="${c === state.cat}" data-cat="${esc(c)}">${c ? esc(c) : "Todo"}</button>`).join("");
   }
 
+  /* Foto recortada (fondo transparente): con ella el producto "se sale" de su tarjeta, como en SOLE.
+     Sin foto se usa el logo (también transparente). Las fotos normales van dentro de la tarjeta. */
+  const RECORTES = Object.assign({
+    "assets/productos-pomada.jpg": "assets/productos-pomada-recorte.webp",
+    "assets/productos-fussion-blue.jpg": "assets/productos-fussion-blue-recorte.webp",
+  }, C.recortes || {});
+  const recorte = (p) => RECORTES[p.foto] || (/\.(png|webp)(\?|$)/i.test(p.foto || "") ? p.foto : (!p.foto ? "assets/logo.svg" : ""));
+
   function precioHTML(p) {
     const pr = T.vigente(p);
     const unit = T.precioUnitario(p, false);
@@ -92,7 +100,21 @@
   }
   const trash = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
 
+  /** Tarjeta estilo SOLE: el producto es más grande que la tarjeta y se sale por arriba. */
   function tarjetaHTML(p, i) {
+    const e = T.etiqueta(p), rec = recorte(p), agotado = p.stock < 1;
+    const arte = rec ? `<img src="${esc(rec)}" alt="${esc(p.nombre)}" draggable="false"${rec.endsWith(".svg") ? ' class="es-logo"' : ""}>`
+      : `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" draggable="false" class="es-foto">`;
+    return `<div class="pc${agotado ? " is-out" : ""}${rec ? "" : " sin-recorte"}" data-id="${esc(p.id)}" style="--i:${i}"><div class="in">
+      ${e && !agotado ? `<span class="tag">${esc(e.corta)}</span>` : agotado ? `<span class="tag tag-out">Agotado</span>` : ""}
+      <button type="button" class="hit" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}"></button>
+      <div class="sh2"><div class="shoe">${arte}</div></div>
+      <div class="br">${esc(p.categoria || "Producto")}</div>
+      <h3>${esc(p.nombre)}</h3>
+      <div class="row"><b>${precioHTML(p)}</b><div class="prod-ctl">${controlHTML(p)}</div></div>
+    </div></div>`;
+  }
+  function tarjetaVieja(p, i) {
     const e = T.etiqueta(p);
     const pr = T.vigente(p);
     const agotado = p.stock < 1;
@@ -123,17 +145,48 @@
     const lista = visibles().filter((p) => !state.cat || p.categoria === state.cat);
     const grid = $("#shopGrid");
     if (!lista.length) {
-      grid.innerHTML = `<li class="shop-empty"><b>Pronto</b>Estamos acomodando los productos. Pregunta en la barbería.</li>`;
+      grid.innerHTML = `<div class="shop-empty"><b>Pronto</b>Estamos acomodando los productos. Pregunta en la barbería.</div>`;
       return;
     }
     grid.innerHTML = lista.map(tarjetaHTML).join("");
+    renderCar();
   }
+
+  /* ---------- Destacados: carrusel que escala (igual que SOLE) ---------- */
+  let carRO = null;
+  function renderCar() {
+    const lista = visibles().filter((p) => p.stock > 0).sort((a, b) => (RECORTES[b.foto] ? 1 : 0) - (RECORTES[a.foto] ? 1 : 0)).slice(0, 7);
+    const ok = lista.length >= 3;
+    $("#carw").hidden = !ok; $("#spotHead").hidden = !ok;
+    if (!ok) return;
+    const car = $("#car");
+    car.innerHTML = lista.map(tarjetaHTML).join("");
+    const cards = [...car.children];
+    const tick = () => {
+      const r = car.getBoundingClientRect(), cx = r.left + r.width / 2;
+      cards.forEach((c) => {
+        const b = c.getBoundingClientRect(), s = (b.left + b.width / 2 - cx) / b.width, d = Math.min(Math.abs(s), 1.3);
+        c.style.transform = `scale(${1 - d * 0.2})`; c.style.opacity = 1 - d * 0.55;
+        const sh = c.querySelector(".sh2");
+        sh.style.transform = `translateX(${-s * 28}%) rotate(${s * -14}deg) scale(${1 + (1 - d) * 0.08})`;
+      });
+    };
+    if (!car.dataset.listo) {
+      car.dataset.listo = "1";
+      car.addEventListener("scroll", () => requestAnimationFrame(() => car._tick && car._tick()), { passive: true });
+      car.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); carStep(e.key === "ArrowLeft" ? -1 : 1); } });
+    }
+    car._tick = tick;
+    if (carRO) carRO.disconnect();
+    carRO = new ResizeObserver(tick); carRO.observe(car);
+    requestAnimationFrame(() => { const c1 = cards[1]; car.scrollLeft = c1.offsetLeft - (car.clientWidth - c1.offsetWidth) / 2; tick(); });
+  }
+  const carStep = (d) => { const car = $("#car"); if (car && car.children[0]) car.scrollBy({ left: d * car.children[0].offsetWidth, behavior: "smooth" }); };
 
   /** Solo cambia el botón/contador de una tarjeta (y de la ficha abierta), sin repintar todo. */
   function refrescarTarjeta(id) {
     const p = porId(id);
-    const el = document.querySelector(`.prod[data-id="${CSS.escape(id)}"] .prod-ctl`);
-    if (p && el) el.innerHTML = controlHTML(p);
+    document.querySelectorAll(`.pc[data-id="${CSS.escape(id)}"] .prod-ctl`).forEach((el) => { if (p) el.innerHTML = controlHTML(p); });
     const f = $("#ficha");
     if (p && f && !f.hidden && f.dataset.id === id) $("#fichaCtl").innerHTML = controlHTML(p, true) + (state.cart[id] ? `<button type="button" class="btn btn-line" data-ver-pedido>Ver mi pedido</button>` : "");
   }
@@ -158,13 +211,16 @@
         if (e.target === f || e.target.closest("[data-cerrar-ficha]")) return cerrarFicha();
         if (e.target.closest("[data-ver-pedido]")) { cerrarFicha(); return abrirCarrito(); }
         const add = e.target.closest("[data-add]"), mas = e.target.closest("[data-mas]"), menos = e.target.closest("[data-menos]");
-        if (add) cambiar(add.dataset.add, 1); else if (mas) cambiar(mas.dataset.mas, 1); else if (menos) cambiar(menos.dataset.menos, -1);
+        if (add) cambiar(add.dataset.add, 1, $("#fichaImg")); else if (mas) cambiar(mas.dataset.mas, 1); else if (menos) cambiar(menos.dataset.menos, -1);
       });
     }
     const e = T.etiqueta(p);
     const quedan = p.stock < 1 ? "Agotado por ahora" : p.stock <= 3 ? (p.stock === 1 ? "Queda 1 pieza" : `Quedan ${p.stock} piezas`) : "";
     f.dataset.id = p.id;
-    $("#fichaImg").innerHTML = (p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}">` : `<span class="prod-ph" aria-hidden="true"><img src="assets/logo.svg" alt=""></span>`) +
+    const rec = recorte(p);
+    $("#fichaImg").classList.toggle("pstage", !!rec);
+    $("#fichaImg").innerHTML = (rec ? `<div class="shoe"><img src="${esc(rec)}" alt="${esc(p.nombre)}" draggable="false"></div>`
+      : `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}">`) +
       (e && p.stock > 0 ? `<span class="prod-badge">${esc(e.corta)}</span>` : "");
     $("#fichaBody").innerHTML = `${p.categoria ? `<small class="prod-cat">${esc(p.categoria)}</small>` : ""}
       <h2 id="fichaNombre">${esc(p.nombre)}</h2>
@@ -188,9 +244,26 @@
   }
 
   /* ---------- carrito: cambios ---------- */
-  function cambiar(id, delta) {
+  /* El producto vuela al pedido (igual que SOLE): sube en arco, gira y se encoge hasta el botón. */
+  function fly(src) {
+    const img = src && src.querySelector("img");
+    const tgt = [$("#cartFab"), document.querySelector('.tabbar a[data-tab="tienda"]')].find((e) => e && !e.hidden && e.offsetParent);
+    if (!img || !tgt || reduced) return false;
+    const a = img.getBoundingClientRect(), b = tgt.getBoundingClientRect(), f = document.createElement("div");
+    f.className = "fly"; f.appendChild(img.cloneNode()); document.body.appendChild(f);
+    const w = Math.min(a.width, 220);
+    f.style.width = w + "px"; f.style.left = a.left + a.width / 2 - w / 2 + "px"; f.style.top = a.top + a.height / 2 - w * 0.28 + "px";
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    f.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx * 0.5}px,${dy * 0.5 - 80}px) scale(.55) rotate(-20deg)`, opacity: 1, offset: 0.5 },
+      { transform: `translate(${dx}px,${dy}px) scale(.1) rotate(-40deg)`, opacity: 0.3 }], { duration: 750, easing: "cubic-bezier(.5,0,.6,1)" })
+      .onfinish = () => { f.remove(); renderFab(true); };
+    return true;
+  }
+
+  function cambiar(id, delta, src) {
     const p = porId(id);
     if (!p) return;
+    if (delta > 0 && src) fly(src);
     const max = Math.min(p.stock, T.MAX_PIEZAS);
     const n = Math.max(0, Math.min(max, (state.cart[id] || 0) + delta));
     if (n) state.cart[id] = n; else delete state.cart[id];
@@ -376,15 +449,18 @@
     });
     const onCtl = (e) => {
       const add = e.target.closest("[data-add]"), mas = e.target.closest("[data-mas]"), menos = e.target.closest("[data-menos]");
-      if (add) { cambiar(add.dataset.add, 1); const s = document.querySelector(`.prod[data-id="${CSS.escape(add.dataset.add)}"] [data-mas]`); if (s) s.focus(); }
+      if (add) { cambiar(add.dataset.add, 1, add.closest(".in")); const s = add.closest(".pc") && add.closest(".pc").querySelector("[data-mas]"); if (s) s.focus(); }
       else if (mas) cambiar(mas.dataset.mas, 1);
       else if (menos) cambiar(menos.dataset.menos, -1);
     };
-    $("#shopGrid").addEventListener("click", (e) => {
+    const enTarjetas = (e) => {
       const ver = e.target.closest("[data-ver]");
       if (ver) return abrirFicha(ver.dataset.ver);
       onCtl(e);
-    });
+    };
+    $("#shopGrid").addEventListener("click", enTarjetas);
+    $("#car").addEventListener("click", enTarjetas);
+    document.querySelectorAll("[data-car]").forEach((b) => b.addEventListener("click", () => carStep(+b.dataset.car)));
     $("#cartLines").addEventListener("click", onCtl);
     $("#cartFab").addEventListener("click", abrirCarrito);
     $("#cartClose").addEventListener("click", cerrarCarrito);
