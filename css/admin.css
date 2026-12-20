@@ -369,3 +369,4 @@
 .prods-admin .pc .editar:hover { background: #2a2517; }
 .prods-admin .pc .editar:active { transform: scale(.92); }
 @media (max-width: 560px) { .prods-admin .pc .editar { width: 36px; height: 36px; } .prods-admin .pc .row b { flex-basis: 100%; } .prods-admin .pc .row .stock { margin-right: auto; } }
+#avisosAcc .ejemplos { flex-basis: 100%; width: 100%; margin-top: 10px; }

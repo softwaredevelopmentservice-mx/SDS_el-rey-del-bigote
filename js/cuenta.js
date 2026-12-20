@@ -147,7 +147,7 @@
       html = `<div class="avisos-on"><span class="avisos-ico on" aria-hidden="true"></span>
         <div><strong>Avisos activos</strong><p>Te avisamos un día antes de tu cita y cuando tu horario de siempre esté libre.</p></div></div>
         ${EJEMPLOS_ON ? `<div class="ejemplos"><small>Pruebas (temporal): toca uno, cierra la app y abre el aviso para ver adónde lleva.</small>
-          ${[["bienvenida", "Cuenta creada"], ["recordatorio", "Recordatorio"], ["rutina", "Horario libre"], ["cita", "Nueva cita (Lando)"], ["pedido", "Nuevo pedido (Lando)"]]
+          ${[["bienvenida", "Cuenta creada"], ["recordatorio", "Recordatorio"], ["rutina", "Horario libre"]] /* los de Lando están en el panel */
             .map(([t, n]) => `<button type="button" class="btn btn-line btn-sm" data-ejemplo="${t}">${n}</button>`).join("")}</div>` : ""}`;
     } else if (est === "instalar-ios") {
       html = `<div class="avisos-on"><span class="avisos-ico" aria-hidden="true"></span>
