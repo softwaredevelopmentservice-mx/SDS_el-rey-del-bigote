@@ -36,7 +36,7 @@ window.NEGOCIO = (function () {
       barbaExtra: { precio: C.barbaExtra.precio, minutos: C.barbaExtra.minutos },
       promociones: (C.promociones || []).map((p) => ({
         dia: p.dia, titulo: p.titulo || "", regalo: p.regalo || "",
-        porcentaje: p.porcentaje || 0, detalle: p.detalle || "", activa: p.activa !== false,
+        porcentaje: p.porcentaje || 0, detalle: p.detalle || "", activa: p.activa !== false, icono: p.icono || "",
       })),
       horario: horario,
     };
@@ -79,7 +79,7 @@ window.NEGOCIO = (function () {
         .filter((p) => p && p.dia >= 0 && p.dia <= 6)
         .map((p) => ({
           dia: Number(p.dia), titulo: p.titulo || "", regalo: p.regalo || "",
-          porcentaje: entero(p.porcentaje) || 0, detalle: p.detalle || "", activa: p.activa !== false,
+          porcentaje: entero(p.porcentaje) || 0, detalle: p.detalle || "", activa: p.activa !== false, icono: p.icono || "",
         }))
         .sort((a, b) => a.dia - b.dia);
     }

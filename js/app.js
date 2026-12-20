@@ -77,15 +77,7 @@
   /* ---------- promociones ---------- */
   const promoFor = (date) => N.promo(date);
 
-  const PROMO_ICONS = {
-    1: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8h16a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4Z"/><path d="M24 34v8"/><path d="M12 20l24-6"/></svg>',
-    2: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14h20v26a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2Z"/><path d="M32 18h4a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-4"/><path d="M12 14c0-4 3-6 6-6 1-2 3-3 5-3s4 1 5 3c3 0 4 2 4 6"/><path d="M18 22v12M26 22v12"/></svg>',
-    3: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14h20l-3 28H17Z"/><path d="M26 14l4-10 6 2"/><path d="M15 24h18"/></svg>',
-    4: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M36 12 12 36"/><circle cx="15" cy="15" r="5"/><circle cx="33" cy="33" r="5"/></svg>',
-    5: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h20l-2 6 2 6-2 6 2 6-2 6 2 6H14l2-6-2-6 2-6-2-6 2-6Z"/><path d="M20 20h8M20 28h8"/></svg>',
-    // Para un día al que el barbero le ponga promo desde el panel y no tenga dibujo propio.
-    regalo: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h32v20a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2Z"/><path d="M6 14h36v6H6Z"/><path d="M24 14v28"/><path d="M24 14c-6 0-10-2-10-5s4-3 6-1 4 6 4 6Zm0 0c6 0 10-2 10-5s-4-3-6-1-4 6-4 6Z"/></svg>',
-  };
+  // Íconos: js/promo-iconos.js (el que eligió el barbero, o se adivina por el título).
 
   function renderPromos() {
     const list = $("#promoList");
@@ -94,7 +86,7 @@
       <li class="promo${p.dia === hoy ? " is-today" : ""}" data-reveal style="--i:${i}">
         <span class="promo-day">${DIAS_CORTO[p.dia]}</span>
         ${p.dia === hoy ? '<span class="promo-tag">Hoy</span>' : ""}
-        <span class="promo-icon" aria-hidden="true">${PROMO_ICONS[p.dia] || PROMO_ICONS.regalo}</span>
+        <span class="promo-icon" aria-hidden="true">${window.PROMO_ICONOS.svgDe(p)}</span>
         <h3 class="promo-title">${esc(p.titulo)}</h3>
         <p class="promo-text"><span class="visually-hidden">${DIAS[p.dia]}: </span>${esc(p.detalle)}</p>
       </li>`).join("");

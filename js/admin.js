@@ -633,69 +633,156 @@
   function campoNum(etq, nombre, valor, attrs) {
     return `<label class="set-f"><span>${etq}</span><input type="number" name="${nombre}" value="${valor}" ${attrs} inputmode="numeric"></label>`;
   }
+  /** Campo compacto en una línea: "$ [150]" o "[45] min". */
+  function mini(nombre, valor, attrs, antes, despues, etq) {
+    return `<label class="mini"><span class="visually-hidden">${etq}</span>${antes ? `<i>${antes}</i>` : ""}<input type="number" name="${nombre}" value="${valor}" ${attrs} inputmode="numeric">${despues ? `<i>${despues}</i>` : ""}</label>`;
+  }
+  const fila = (nombre, precio, minutos, idP, idM, maxMin, minMin, etqP) => `<div class="cfg-fila"><b>${esc(nombre)}</b>
+      ${mini(idP, precio, 'min="0" max="99999" step="10"', etqP === "Se suma" ? "+$" : "$", "", etqP + " · " + nombre)}
+      ${mini(idM, minutos, `min="${minMin}" max="${maxMin}" step="5"`, "", "min", "Minutos · " + nombre)}</div>`;
+
+  /* Promos: una fila por día; al tocarla se abre su editor (regalo o descuento, ícono, letra chica). */
+  const PCT_RAPIDOS = [5, 10, 15, 20, 25];
+  function promoResumen(p) {
+    if (!p.titulo && !p.porcentaje) return "Sin promoción";
+    return p.titulo || (p.porcentaje + "% de descuento");
+  }
+  function promoHTML(d, p) {
+    const I = window.PROMO_ICONOS;
+    const esDesc = p.porcentaje > 0;
+    const icAuto = I.iconoDe(Object.assign({}, p, { icono: "" }));
+    const icSel = p.icono || "";
+    const vacia = !p.titulo && !p.porcentaje;
+    return `<div class="pr${p.activa === false || vacia ? " is-off" : ""}" data-dia="${d}">
+      <div class="pr-h">
+        <button type="button" class="pr-abrir" data-abrir="${d}" aria-expanded="false">
+          <span class="pr-ico" data-ico>${I.svgDe(p)}</span>
+          <span class="pr-txt"><b>${cap(DIAS[d])}</b><small data-res>${esc(promoResumen(p))}</small></span>
+          <svg class="pr-flecha" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <label class="toggle"><input type="checkbox" name="promo-activa-${d}" ${p.activa === false || vacia ? "" : "checked"} aria-label="Promo del ${DIAS[d]} activa"><span class="toggle-ui" aria-hidden="true"></span></label>
+      </div>
+      <div class="pr-body" hidden>
+        <div class="seg" role="radiogroup" aria-label="Tipo de promoción">
+          <label><input type="radio" name="promo-tipo-${d}" value="regalo" ${esDesc ? "" : "checked"}><span>Regalo</span></label>
+          <label><input type="radio" name="promo-tipo-${d}" value="descuento" ${esDesc ? "checked" : ""}><span>Descuento</span></label>
+        </div>
+        <label class="set-f wide pr-regalo" ${esDesc ? "hidden" : ""}><span>¿Qué regalas?</span>
+          <input type="text" name="promo-titulo-${d}" value="${esc(esDesc ? "" : p.titulo)}" maxlength="60" placeholder="Ej. Cerveza bien fría"></label>
+        <div class="pr-desc" ${esDesc ? "" : "hidden"}>
+          <span class="pr-lbl">¿Cuánto descuento?</span>
+          <div class="chips-pct">${PCT_RAPIDOS.map((n) => `<button type="button" data-pct="${n}" class="${p.porcentaje === n ? "on" : ""}">${n}%</button>`).join("")}
+            ${mini("promo-pct-" + d, p.porcentaje || "", 'min="0" max="90" step="1" placeholder="Otro"', "", "%", "Porcentaje")}</div>
+        </div>
+        <label class="set-f wide"><span>Letra chica <em>· opcional</em></span>
+          <input type="text" name="promo-detalle-${d}" value="${esc(p.detalle)}" maxlength="200" placeholder="Ej. Con cualquier corte o barba."></label>
+        <span class="pr-lbl">Ícono</span>
+        <div class="pr-iconos" role="radiogroup" aria-label="Ícono">
+          <label title="Automático"><input type="radio" name="promo-icono-${d}" value="" ${icSel ? "" : "checked"}><span class="auto">${I.ICONOS[icAuto].svg}<small>Auto</small></span></label>
+          ${Object.keys(I.ICONOS).map((id) => `<label title="${I.ICONOS[id].nombre}"><input type="radio" name="promo-icono-${d}" value="${id}" ${icSel === id ? "checked" : ""}><span>${I.ICONOS[id].svg}</span></label>`).join("")}
+        </div>
+      </div>
+    </div>`;
+  }
+  function refrescarPromo(box) {
+    const d = Number(box.dataset.dia), I = window.PROMO_ICONOS;
+    const desc = $(`[name="promo-tipo-${d}"]:checked`, box).value === "descuento";
+    $(".pr-regalo", box).hidden = desc;
+    $(".pr-desc", box).hidden = !desc;
+    const pct = Math.round(Number($(`[name="promo-pct-${d}"]`, box).value)) || 0;
+    $$("[data-pct]", box).forEach((b) => b.classList.toggle("on", Number(b.dataset.pct) === pct));
+    const p = { titulo: desc ? "" : $(`[name="promo-titulo-${d}"]`, box).value.trim(), porcentaje: desc ? pct : 0,
+      icono: $(`[name="promo-icono-${d}"]:checked`, box).value };
+    if (desc && pct) p.titulo = pct + "% de descuento";
+    $("[data-ico]", box).innerHTML = I.svgDe(p);
+    $(".auto", box).innerHTML = I.ICONOS[I.iconoDe(Object.assign({}, p, { icono: "" }))].svg + "<small>Auto</small>";
+    $("[data-res]", box).textContent = promoResumen(p);
+    const act = $(`[name="promo-activa-${d}"]`, box);
+    box.classList.toggle("is-off", !act.checked);
+  }
 
   function renderSettings() {
     const cfg = N.instantanea();
     let h = "";
 
     h += `<section class="set-card"><h2>Cortes</h2>
-      <p class="set-note">Lo que cobras y lo que te lleva cada uno. Los minutos deciden qué horarios puede apartar el cliente.</p>`;
+      <p class="set-note">Precio y minutos que te lleva cada uno.</p><div class="cfg-tabla">`;
     Object.keys(cfg.servicios).forEach((id) => {
       const sv = cfg.servicios[id];
-      h += `<div class="set-row"><b>${esc(sv.nombre)}</b>
-        ${campoNum("Precio", "serv-precio-" + id, sv.precio, 'min="0" max="99999" step="10"')}
-        ${campoNum("Minutos", "serv-min-" + id, sv.minutos, 'min="5" max="480" step="5"')}</div>`;
+      h += fila(sv.nombre, sv.precio, sv.minutos, "serv-precio-" + id, "serv-min-" + id, 480, 5, "Precio");
     });
-    h += `</section>`;
+    h += `</div></section>`;
 
-    h += `<section class="set-card"><h2>Estilos y extras</h2>
-      <p class="set-note">Lo que se le suma a un corte. Hoy solo cobras el degradado y la barba;
-      un estilo en 0 aparece como “Incluido” en el sitio, y si algún día quieres cobrarlo, le pones precio aquí.</p>`;
+    h += `<section class="set-card"><h2>Extras</h2>
+      <p class="set-note">Lo que se le suma a un corte. En $0 sale como “Incluido”.</p><div class="cfg-tabla">`;
     Object.keys(cfg.estilos).forEach((id) => {
       const e = cfg.estilos[id];
-      h += `<div class="set-row"><b>${esc(e.nombre)}</b>
-        ${campoNum("Se suma", "est-precio-" + id, e.extra, 'min="0" max="99999" step="5"')}
-        ${campoNum("Minutos", "est-min-" + id, e.minutos, 'min="0" max="240" step="5"')}</div>`;
+      h += fila(e.nombre, e.extra, e.minutos, "est-precio-" + id, "est-min-" + id, 240, 0, "Se suma");
     });
-    h += `<div class="set-row"><b>Barba con el corte</b>
-      ${campoNum("Se suma", "barba-precio", cfg.barbaExtra.precio, 'min="0" max="99999" step="5"')}
-      ${campoNum("Minutos", "barba-min", cfg.barbaExtra.minutos, 'min="0" max="240" step="5"')}</div></section>`;
+    h += fila("Barba con el corte", cfg.barbaExtra.precio, cfg.barbaExtra.minutos, "barba-precio", "barba-min", 240, 0, "Se suma");
+    h += `</div></section>`;
 
     h += `<section class="set-card"><h2>Promociones</h2>
-      <p class="set-note">Una por día, los siete. Si pones porcentaje, se descuenta del total; si no, es el regalo de la tiendita.
-      Apagada no se muestra ni se aplica. Para estrenar una en sábado o domingo, llena el día y préndelo.</p>`;
+      <p class="set-note">Una por día. Toca el día para cambiarla; el interruptor la prende o apaga.</p><div class="pr-lista">`;
     DIAS_ORDEN.forEach((d) => {
-      const p = cfg.promociones.filter((x) => x.dia === d)[0] || { dia: d, titulo: "", regalo: "", porcentaje: 0, detalle: "", activa: false };
-      h += `<div class="set-promo">
-        <div class="set-promo-h"><b>${cap(DIAS[d])}</b>
-          <label class="toggle"><input type="checkbox" name="promo-activa-${d}" ${p.activa === false ? "" : "checked"}><span class="toggle-ui" aria-hidden="true"></span>Activa</label>
-        </div>
-        <label class="set-f wide"><span>Título</span><input type="text" name="promo-titulo-${d}" value="${esc(p.titulo)}" maxlength="60"></label>
-        <label class="set-f wide"><span>Regalo</span><input type="text" name="promo-regalo-${d}" value="${esc(p.regalo)}" maxlength="60" placeholder="Vacío si es descuento"></label>
-        ${campoNum("Descuento %", "promo-pct-" + d, p.porcentaje, 'min="0" max="90" step="1"')}
-        <label class="set-f wide"><span>Detalle</span><input type="text" name="promo-detalle-${d}" value="${esc(p.detalle)}" maxlength="200"></label>
-      </div>`;
+      const p = cfg.promociones.filter((x) => x.dia === d)[0] || { dia: d, titulo: "", regalo: "", porcentaje: 0, detalle: "", activa: false, icono: "" };
+      h += promoHTML(d, p);
     });
-    h += `</section>`;
+    h += `</div></section>`;
 
-    h += `<section class="set-card"><h2>Horarios</h2><p class="set-note">A qué hora abres y cierras. Un día cerrado no aparece para reservar.</p>`;
+    h += `<section class="set-card"><h2>Horarios</h2><p class="set-note">Un día cerrado no aparece para reservar.</p><div class="cfg-tabla">`;
     DIAS_ORDEN.forEach((d) => {
       const hh = cfg.horario[d];
-      h += `<div class="set-row set-dia">
-        <b>${cap(DIAS[d])}</b>
-        <label class="set-f"><span>Abre</span><input type="time" name="h-abre-${d}" value="${hh ? hh.abre : "10:00"}" ${hh ? "" : "disabled"}></label>
-        <label class="set-f"><span>Cierra</span><input type="time" name="h-cierra-${d}" value="${hh ? hh.cierra : "20:00"}" ${hh ? "" : "disabled"}></label>
-        <label class="toggle"><input type="checkbox" name="h-cerrado-${d}" data-dia="${d}" ${hh ? "" : "checked"}><span class="toggle-ui" aria-hidden="true"></span>Cerrado</label>
+      h += `<div class="cfg-fila cfg-dia${hh ? "" : " is-off"}"><b>${cap(DIAS[d]).slice(0, 3)}</b>
+        <input type="time" name="h-abre-${d}" value="${hh ? hh.abre : "10:00"}" ${hh ? "" : "disabled"} aria-label="Abre el ${DIAS[d]}">
+        <span class="a">a</span>
+        <input type="time" name="h-cierra-${d}" value="${hh ? hh.cierra : "20:00"}" ${hh ? "" : "disabled"} aria-label="Cierra el ${DIAS[d]}">
+        <label class="toggle" title="Abierto"><input type="checkbox" data-abierto="${d}" ${hh ? "checked" : ""} aria-label="Abierto el ${DIAS[d]}"><span class="toggle-ui" aria-hidden="true"></span></label>
+        <input type="checkbox" name="h-cerrado-${d}" ${hh ? "" : "checked"} hidden>
       </div>`;
     });
-    h += `</section>`;
+    h += `</div></section>`;
 
     $("#setBody").innerHTML = h;
-    $$('[name^="h-cerrado-"]').forEach((ch) => ch.addEventListener("change", () => {
-      const d = ch.dataset.dia;
-      $(`[name="h-abre-${d}"]`).disabled = ch.checked;
-      $(`[name="h-cierra-${d}"]`).disabled = ch.checked;
+    $$("[data-abierto]").forEach((ch) => ch.addEventListener("change", () => {
+      const d = ch.dataset.abierto;
+      $(`[name="h-cerrado-${d}"]`).checked = !ch.checked;
+      $(`[name="h-abre-${d}"]`).disabled = !ch.checked;
+      $(`[name="h-cierra-${d}"]`).disabled = !ch.checked;
+      ch.closest(".cfg-fila").classList.toggle("is-off", !ch.checked);
     }));
+    $$(".pr").forEach((box) => {
+      box.addEventListener("click", (e) => {
+        const ab = e.target.closest("[data-abrir]");
+        if (ab) {
+          const body = $(".pr-body", box), abrir = body.hidden;
+          $$(".pr-body").forEach((x) => { x.hidden = true; }); $$("[data-abrir]").forEach((x) => x.setAttribute("aria-expanded", "false"));
+          body.hidden = !abrir; ab.setAttribute("aria-expanded", String(abrir));
+          if (abrir) { const inp = $(".pr-regalo:not([hidden]) input", box); if (inp && !inp.value) inp.focus(); }
+          return;
+        }
+        const pc = e.target.closest("[data-pct]");
+        if (pc) { $(`[name="promo-pct-${box.dataset.dia}"]`, box).value = pc.dataset.pct; refrescarPromo(box); }
+      });
+      box.addEventListener("input", (e) => {
+        // al escribir una promo se prende sola (si no la apagó él a mano)
+        const d = box.dataset.dia, act = $(`[name="promo-activa-${d}"]`, box);
+        if (e.target.name && !e.target.name.startsWith("promo-activa") && !act.dataset.tocado) {
+          const tiene = $(`[name="promo-titulo-${d}"]`, box).value.trim() || Number($(`[name="promo-pct-${d}"]`, box).value) > 0;
+          if (tiene) act.checked = true;
+        }
+        refrescarPromo(box);
+      });
+      box.addEventListener("change", (e) => {
+        // al escribir una promo nueva se prende sola
+        if (e.target.name && !e.target.name.startsWith("promo-activa")) {
+          const act = $(`[name="promo-activa-${box.dataset.dia}"]`, box), d = box.dataset.dia;
+          const tiene = $(`[name="promo-titulo-${d}"]`, box).value.trim() || Number($(`[name="promo-pct-${d}"]`, box).value) > 0;
+          if (tiene && box.classList.contains("is-off") && !act.dataset.tocado) act.checked = true;
+        } else if (e.target.name) e.target.dataset.tocado = "1";
+        refrescarPromo(box);
+      });
+    });
   }
 
   /** Arma la config desde el formulario. Devuelve el primer problema que encuentre. */
@@ -730,17 +817,22 @@
     const promos = [];
     DIAS_ORDEN.forEach((d) => {
       if (!$(`[name="promo-titulo-${d}"]`, caja)) return;
-      const titulo = val("promo-titulo-" + d).trim();
-      const regalo = val("promo-regalo-" + d).trim();
+      const tipoEl = $(`[name="promo-tipo-${d}"]:checked`, caja);
+      const desc = !!tipoEl && tipoEl.value === "descuento";
+      const pct = desc ? (ent(val("promo-pct-" + d)) || 0) : 0;
+      const cosa = desc ? "" : val("promo-titulo-" + d).trim();
+      const titulo = desc ? (pct ? pct + "% de descuento" : "") : cosa;
+      const regalo = desc ? "" : (/regalo/i.test(cosa) ? cosa : (cosa ? cosa + " de regalo" : ""));
       const detalle = val("promo-detalle-" + d).trim();
-      const pct = ent(val("promo-pct-" + d)) || 0;
+      const icEl = $(`[name="promo-icono-${d}"]:checked`, caja);
+      const icono = icEl ? icEl.value : "";
       const activa = chk("promo-activa-" + d);
       // Día en blanco y apagado: ese día simplemente no tiene promoción.
-      if (!activa && !titulo && !regalo && !detalle && !pct) return;
-      if (pct < 0 || pct > 90) falla(`El descuento del ${DIAS[d]} va de 0 a 90.`);
-      if (activa && !titulo) falla(`Ponle título a la promo del ${DIAS[d]} o apágala.`);
-      if (activa && !pct && !regalo) falla(`La promo del ${DIAS[d]} necesita un regalo o un porcentaje.`);
-      promos.push({ dia: d, titulo: titulo, regalo: regalo, porcentaje: pct, detalle: detalle, activa: activa });
+      if (!activa && !titulo && !detalle) return;
+      if (pct < 0 || pct > 90) falla(`El descuento del ${DIAS[d]} va de 1 a 90.`);
+      if (activa && desc && !pct) falla(`Elige cuánto descuento das el ${DIAS[d]} o apágala.`);
+      if (activa && !desc && !cosa) falla(`Escribe qué regalas el ${DIAS[d]} o apágala.`);
+      promos.push({ dia: d, titulo: titulo, regalo: regalo, porcentaje: pct, detalle: detalle, activa: activa, icono: icono });
     });
     cfg.promociones = promos;
 
