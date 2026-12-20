@@ -496,3 +496,9 @@
 .corte-nuevo .err { margin: 0; color: #ff8a80; font-size: .85rem; }
 .corte-nuevo .err:empty { display: none; }
 @media (max-width: 400px) { .corte > b { font-size: .88rem; } .corte .mini i { padding-left: 6px; } }
+.btn-danger { background: #c0392b; border-color: #c0392b; color: #fff; }
+.btn-danger:hover { background: #a93226; }
+.confirmar-hoja .sheet-card { text-align: center; }
+.confirmar-hoja .sheet-who { margin: 8px auto 18px; max-width: 36ch; }
+.confirmar-hoja .sheet-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.confirmar-hoja h2 { padding: 0 !important; margin: 0 auto; text-align: center; }

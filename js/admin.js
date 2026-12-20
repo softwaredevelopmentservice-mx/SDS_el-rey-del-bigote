@@ -660,6 +660,22 @@
       <button type="button" class="corte-borrar" data-borrar-corte="${esc(id)}" aria-label="Borrar ${esc(sv.nombre)}" title="Borrar">${TRASH}</button>
     </div>`;
   }
+  /** Ventana de confirmación sencilla: resuelve true si toca el botón rojo. */
+  function confirmar(titulo, texto, si) {
+    return new Promise((resolver) => {
+      const d = document.createElement("div");
+      d.className = "sheet confirmar-hoja";
+      d.innerHTML = `<div class="sheet-card" role="alertdialog" aria-modal="true" aria-labelledby="cfT" tabindex="-1">
+        <h2 id="cfT">${esc(titulo)}</h2><p class="sheet-who">${esc(texto)}</p>
+        <div class="sheet-foot"><button type="button" class="btn btn-line" data-no>Cancelar</button><button type="button" class="btn btn-danger" data-si>${esc(si)}</button></div></div>`;
+      document.body.appendChild(d);
+      document.body.style.overflow = "hidden";
+      const fin = (v) => { d.remove(); document.body.style.overflow = ""; resolver(v); };
+      d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-no]")) fin(false); else if (e.target.closest("[data-si]")) fin(true); });
+      d.addEventListener("keydown", (e) => { if (e.key === "Escape") fin(false); });
+      d.querySelector("[data-no]").focus();
+    });
+  }
   function formCorte() {
     const C0 = window.BARBERIA;
     return `<p class="pr-lbl">Nuevo corte</p>
@@ -685,10 +701,8 @@
       const b = e.target.closest("[data-borrar-corte]");
       if (!b) return;
       const fila = b.closest(".corte");
-      if (b.dataset.seguro) { fila.remove(); return; }
-      // segundo toque para confirmar (sin ventana extra)
-      b.dataset.seguro = "1"; b.classList.add("confirmar"); b.innerHTML = "¿Borrar?";
-      setTimeout(() => { if (b.isConnected) { delete b.dataset.seguro; b.classList.remove("confirmar"); b.innerHTML = TRASH; } }, 3500);
+      confirmar(`¿Borrar “${fila.dataset.nombre}”?`, "Ya no saldrá en el sitio ni para reservar. Si solo quieres ocultarlo un tiempo, mejor apágalo con el interruptor.", "Sí, borrar")
+        .then((si) => { if (si) { fila.remove(); toast(`“${fila.dataset.nombre}” borrado. Toca Guardar cambios para publicarlo.`); } });
     });
     add.addEventListener("click", () => {
       nuevo.innerHTML = formCorte(); nuevo.hidden = false; add.hidden = true;
