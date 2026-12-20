@@ -174,6 +174,7 @@
     $("#login").hidden = true;
     $("#app").hidden = false;
     $("#tabbar").hidden = false;
+    marcarTab(["board", "settings", "shop"].find((v) => $("#" + v) && !$("#" + v).hidden) || "board");
     const b = C.barberos[0];
     $("#hello").textContent = `Hola, ${b ? b.nombre : "barbero"}`;
     const hoy = dayLong(iso(today()));
@@ -592,11 +593,15 @@
     [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
   }
   const ANCLA = { board: "citas", settings: "negocio", shop: "tienda" };
+  /** Marca en la barra de abajo la vista que se ve (también al abrir el panel, que entra en Citas). */
+  function marcarTab(id) {
+    $$("#tabbar a").forEach((a) => { if (a.dataset.tab === ANCLA[id]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  }
   function vista(id) {
     const cambia = $("#" + id).hidden;
     const aplicar = () => {
       ["board", "settings", "shop"].forEach((v) => { const el = $("#" + v); if (el) el.hidden = v !== id; });
-      $$("#tabbar a").forEach((a) => { if (a.dataset.tab === ANCLA[id]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+      marcarTab(id);
       window.scrollTo(0, 0);
     };
     // Cada vista tiene su #ancla: el botón "atrás" del celular regresa a la anterior.
