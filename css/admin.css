@@ -473,3 +473,26 @@
 .bandeja-panel .bj-ico-pedido { background: rgba(120,200,255,.12); color: #8fd0ff; }
 .bj-punto { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
 .bandeja .bj-vacia { padding: 28px 12px; text-align: center; color: var(--mute); list-style: none; }
+
+/* Cortes: prender/apagar, borrar y agregar */
+.corte { gap: 6px; }
+.corte > b { display: flex; flex-direction: column; }
+.corte-tag { color: var(--mute); font-size: .72rem; font-weight: 600; }
+.corte.is-off > b, .corte.is-off .mini { opacity: .45; }
+.corte.recien { animation: fadeUp .5s var(--ease) both; }
+.corte-borrar { flex: none; height: 36px; min-width: 36px; padding: 0 8px; border-radius: 10px; border: 0; background: none; color: var(--mute); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 800; display: grid; place-items: center; }
+.corte-borrar:hover { color: #ff8a80; background: rgba(255,138,128,.1); }
+.corte-borrar.confirmar { background: #c0392b; color: #fff; }
+.corte .mini input { width: 54px; }
+.corte .mini:first-of-type input { width: 60px; }
+.corte-agregar { margin-top: 12px; }
+.corte-nuevo { display: grid; gap: 10px; margin-top: 12px; padding: 14px; border-radius: 14px; border: 1px solid rgba(217,178,74,.55); background: var(--ink-3); }
+.corte-nuevo[hidden] { display: none; }
+.corte-nuevo .set-f input { width: 100%; min-height: 44px; background: var(--ink-2); }
+.nc-fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.nc-fila .mini { background: var(--ink-2); }
+.nc-barba { display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: .875rem; color: var(--mute); font-weight: 600; cursor: pointer; }
+.nc-acc { display: flex; gap: 8px; justify-content: flex-end; }
+.corte-nuevo .err { margin: 0; color: #ff8a80; font-size: .85rem; }
+.corte-nuevo .err:empty { display: none; }
+@media (max-width: 400px) { .corte > b { font-size: .88rem; } .corte .mini i { padding-left: 6px; } }

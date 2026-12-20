@@ -646,6 +646,76 @@
       ${mini(idP, precio, 'min="0" max="99999" step="10"', etqP === "Se suma" ? "+$" : "$", "", etqP + " · " + nombre)}
       ${mini(idM, minutos, `min="${minMin}" max="${maxMin}" step="5"`, "", "min", "Minutos · " + nombre)}</div>`;
 
+  /* Cortes: cada uno en su renglón (precio, minutos, prendido/apagado, borrar). Los datos que no se ven
+     (nombre, estilos, barba) viajan en el propio renglón para que guardar lea todo de la pantalla. */
+  const TRASH = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+  function corteHTML(id, sv) {
+    const on = sv.activo !== false;
+    return `<div class="cfg-fila corte${on ? "" : " is-off"}" data-corte="${esc(id)}" data-nombre="${esc(sv.nombre)}" data-corto="${esc(sv.corto || "")}"
+        data-estilos="${esc((sv.estilos || []).join(","))}" data-barba="${sv.barba ? 1 : 0}">
+      <b>${esc(sv.nombre)}${sv.barba ? '<small class="corte-tag">+ barba</small>' : ""}</b>
+      ${mini("serv-precio-" + id, sv.precio, 'min="0" max="99999" step="10"', "$", "", "Precio · " + sv.nombre)}
+      ${mini("serv-min-" + id, sv.minutos, 'min="5" max="480" step="5"', "", "min", "Minutos · " + sv.nombre)}
+      <label class="toggle" title="Se ve en el sitio"><input type="checkbox" name="serv-activo-${esc(id)}" ${on ? "checked" : ""} aria-label="${esc(sv.nombre)} se ve en el sitio"><span class="toggle-ui" aria-hidden="true"></span></label>
+      <button type="button" class="corte-borrar" data-borrar-corte="${esc(id)}" aria-label="Borrar ${esc(sv.nombre)}" title="Borrar">${TRASH}</button>
+    </div>`;
+  }
+  function formCorte() {
+    const C0 = window.BARBERIA;
+    return `<p class="pr-lbl">Nuevo corte</p>
+      <label class="set-f wide"><span>Nombre</span><input type="text" id="ncNombre" maxlength="60" placeholder="Ej. Corte y cejas"></label>
+      <div class="nc-fila">
+        ${mini("ncPrecio", "", 'min="0" max="99999" step="10" placeholder="150" id="ncPrecio"', "$", "", "Precio")}
+        ${mini("ncMin", "30", 'min="5" max="480" step="5" id="ncMin"', "", "min", "Minutos")}
+        <label class="nc-barba"><span>Se le puede sumar barba</span><span class="toggle"><input type="checkbox" id="ncBarba" checked><span class="toggle-ui" aria-hidden="true"></span></span></label>
+      </div>
+      <span class="pr-lbl">Estilos que puede elegir <em>· opcional</em></span>
+      <div class="chips-pct" id="ncEstilos">${Object.keys(C0.estilos).map((e) => `<button type="button" data-estilo="${esc(e)}">${esc(C0.estilos[e].nombre)}</button>`).join("")}</div>
+      <p class="err" id="ncErr"></p>
+      <div class="nc-acc"><button type="button" class="btn btn-line btn-sm" data-nc-cancelar>Cancelar</button><button type="button" class="btn btn-red btn-sm" data-nc-ok>Agregar</button></div>`;
+  }
+  const slug = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "corte";
+  function bindCortes() {
+    const tabla = $("#cortesTabla"), nuevo = $("#corteNuevo"), add = $("#corteAgregar");
+    tabla.addEventListener("change", (e) => {
+      const t = e.target.closest('[name^="serv-activo-"]');
+      if (t) t.closest(".corte").classList.toggle("is-off", !t.checked);
+    });
+    tabla.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-borrar-corte]");
+      if (!b) return;
+      const fila = b.closest(".corte");
+      if (b.dataset.seguro) { fila.remove(); return; }
+      // segundo toque para confirmar (sin ventana extra)
+      b.dataset.seguro = "1"; b.classList.add("confirmar"); b.innerHTML = "¿Borrar?";
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.seguro; b.classList.remove("confirmar"); b.innerHTML = TRASH; } }, 3500);
+    });
+    add.addEventListener("click", () => {
+      nuevo.innerHTML = formCorte(); nuevo.hidden = false; add.hidden = true;
+      $("#ncNombre").focus();
+    });
+    nuevo.addEventListener("click", (e) => {
+      const est = e.target.closest("[data-estilo]");
+      if (est) { est.classList.toggle("on"); return; }
+      if (e.target.closest("[data-nc-cancelar]")) { nuevo.hidden = true; nuevo.innerHTML = ""; add.hidden = false; return; }
+      if (!e.target.closest("[data-nc-ok]")) return;
+      const nombre = $("#ncNombre").value.trim(), precio = Math.round(Number($("#ncPrecio").value)), minutos = Math.round(Number($("#ncMin").value));
+      const err = (m) => { $("#ncErr").textContent = m; };
+      if (!nombre) return err("Escribe el nombre del corte.");
+      if (!isFinite(precio) || $("#ncPrecio").value === "" || precio < 0 || precio > 99999) return err("Escribe el precio.");
+      if (!isFinite(minutos) || minutos < 5 || minutos > 480) return err("Los minutos van de 5 a 480.");
+      let id = slug(nombre), n = 2;
+      while ($(`[data-corte="${id}"]`)) id = slug(nombre) + "-" + n++;
+      const corto = /^corte\s+de\s+/i.test(nombre) ? nombre.replace(/^corte\s+de\s+/i, "") : nombre; // "Corte de niño" → "Niño"
+      const sv = { nombre, corto: corto.charAt(0).toUpperCase() + corto.slice(1), precio, minutos, activo: true, barba: $("#ncBarba").checked,
+        estilos: $$("#ncEstilos .on").map((b) => b.dataset.estilo) };
+      tabla.insertAdjacentHTML("beforeend", corteHTML(id, sv));
+      tabla.lastElementChild.classList.add("recien");
+      nuevo.hidden = true; nuevo.innerHTML = ""; add.hidden = false;
+      toast(`“${nombre}” agregado. Toca Guardar cambios para publicarlo.`);
+    });
+  }
+
   /* Promos: una fila por día; al tocarla se abre su editor (regalo o descuento, ícono, letra chica). */
   const PCT_RAPIDOS = [5, 10, 15, 20, 25];
   function promoResumen(p) {
@@ -711,12 +781,10 @@
     let h = "";
 
     h += `<section class="set-card"><h2>Cortes</h2>
-      <p class="set-note">Precio y minutos que te lleva cada uno.</p><div class="cfg-tabla">`;
-    Object.keys(cfg.servicios).forEach((id) => {
-      const sv = cfg.servicios[id];
-      h += fila(sv.nombre, sv.precio, sv.minutos, "serv-precio-" + id, "serv-min-" + id, 480, 5, "Precio");
-    });
-    h += `</div></section>`;
+      <p class="set-note">Precio y minutos de cada uno. El interruptor lo muestra u oculta en el sitio.</p>
+      <div class="cfg-tabla" id="cortesTabla">${Object.keys(cfg.servicios).map((id) => corteHTML(id, cfg.servicios[id])).join("")}</div>
+      <div class="corte-nuevo" id="corteNuevo" hidden></div>
+      <button type="button" class="btn btn-line btn-sm corte-agregar" id="corteAgregar">+ Agregar corte</button></section>`;
 
     h += `<section class="set-card"><h2>Extras</h2>
       <p class="set-note">Lo que se le suma a un corte. En $0 sale como “Incluido”.</p><div class="cfg-tabla">`;
@@ -749,6 +817,7 @@
     h += `</div></section>`;
 
     $("#setBody").innerHTML = h;
+    bindCortes();
     $$("[data-abierto]").forEach((ch) => ch.addEventListener("change", () => {
       const d = ch.dataset.abierto;
       $(`[name="h-cerrado-${d}"]`).checked = !ch.checked;
@@ -800,13 +869,18 @@
     let error = "";
     const falla = (msg) => { if (!error) error = msg; };
 
-    Object.keys(cfg.servicios).forEach((id) => {
-      const sv = cfg.servicios[id];
+    // Cortes: lo que está en pantalla, en ese orden (los borrados ya no están; los nuevos sí).
+    cfg.servicios = {};
+    $$(".corte", caja).forEach((f) => {
+      const id = f.dataset.corte, nombre = f.dataset.nombre;
       const precio = ent(val("serv-precio-" + id)), minutos = ent(val("serv-min-" + id));
-      if (precio === null || precio < 0 || precio > 99999) falla(`Revisa el precio de ${sv.nombre}.`);
-      if (minutos === null || minutos < 5 || minutos > 480) falla(`Los minutos de ${sv.nombre} van de 5 a 480.`);
-      sv.precio = precio; sv.minutos = minutos;
+      if (precio === null || precio < 0 || precio > 99999) falla(`Revisa el precio de ${nombre}.`);
+      if (minutos === null || minutos < 5 || minutos > 480) falla(`Los minutos de ${nombre} van de 5 a 480.`);
+      cfg.servicios[id] = { nombre, corto: f.dataset.corto || nombre, precio, minutos, activo: chk("serv-activo-" + id),
+        estilos: f.dataset.estilos ? f.dataset.estilos.split(",") : [], barba: f.dataset.barba === "1" };
     });
+    if (!Object.keys(cfg.servicios).length) falla("Deja al menos un corte.");
+    else if (!Object.values(cfg.servicios).some((sv) => sv.activo)) falla("Deja al menos un corte prendido para que puedan reservar.");
     Object.keys(cfg.estilos).forEach((id) => {
       const e = cfg.estilos[id];
       const extra = ent(val("est-precio-" + id)), minutos = ent(val("est-min-" + id));

@@ -7,6 +7,8 @@ window.NEGOCIO = (function () {
   "use strict";
 
   const C = window.BARBERIA;
+  // Copia de los cortes de js/config.js (estilos y barba de los de siempre, por si la API no los trae).
+  const BASE_SERVICIOS = JSON.parse(JSON.stringify(C.servicios));
   const KEY = "rdb-config";
   const VIGENCIA = 5 * 60 * 1000; // 5 min: lo mismo que cachea Apps Script
 
@@ -18,10 +20,14 @@ window.NEGOCIO = (function () {
 
   /* ---------- lo editable, en el formato que viaja a la API ---------- */
   function instantanea() {
+    // Prendidos (los que ve el sitio) y apagados (solo el panel), en el orden del barbero.
     const servicios = {};
-    Object.keys(C.servicios).forEach((id) => {
-      const s = C.servicios[id];
-      servicios[id] = { nombre: s.nombre, corto: s.corto, precio: s.precio, minutos: s.minutos };
+    const todos = Object.assign({}, C.servicios, C.serviciosApagados || {});
+    (C.ordenServicios || Object.keys(todos)).concat(Object.keys(todos)).forEach((id) => {
+      const s = todos[id];
+      if (!s || servicios[id]) return;
+      servicios[id] = { nombre: s.nombre, corto: s.corto, precio: s.precio, minutos: s.minutos,
+        activo: !(C.serviciosApagados || {})[id], estilos: (s.estilos || []).slice(), barba: !!s.barba };
     });
     const estilos = {};
     Object.keys(C.estilos).forEach((id) => {
@@ -47,16 +53,31 @@ window.NEGOCIO = (function () {
     if (!cfg || typeof cfg !== "object") return false;
     const antes = JSON.stringify(instantanea());
 
+    /* Los cortes los manda la API completos: puede haber nuevos, apagados o borrados.
+       Estilos y barba: lo que diga la API; si no dice (cortes de siempre), lo de js/config.js. */
     const servicios = cfg.servicios || {};
-    Object.keys(C.servicios).forEach((id) => {
-      const r = servicios[id];
-      if (!r) return;
-      const precio = entero(r.precio), minutos = entero(r.minutos);
-      if (precio !== null && precio >= 0) C.servicios[id].precio = precio;
-      if (minutos) C.servicios[id].minutos = minutos;
-      if (r.nombre) C.servicios[id].nombre = r.nombre;
-      if (r.corto) C.servicios[id].corto = r.corto;
-    });
+    const ids = Object.keys(servicios).filter((id) => servicios[id] && servicios[id].nombre);
+    if (ids.length) {
+      const base = Object.assign({}, BASE_SERVICIOS, C.servicios, C.serviciosApagados || {});
+      const prendidos = {}, apagados = {};
+      ids.forEach((id) => {
+        const r = servicios[id], prev = base[id] || {};
+        const precio = entero(r.precio), minutos = entero(r.minutos);
+        const sv = {
+          nombre: r.nombre, corto: r.corto || prev.corto || r.nombre,
+          precio: precio !== null && precio >= 0 ? precio : (prev.precio || 0),
+          minutos: minutos || prev.minutos || 30,
+          estilos: Array.isArray(r.estilos) ? r.estilos.filter((e) => C.estilos[e]) : (prev.estilos || []),
+          barba: typeof r.barba === "boolean" ? r.barba : !!prev.barba,
+        };
+        if (r.activo === false) apagados[id] = sv; else prendidos[id] = sv;
+      });
+      if (Object.keys(prendidos).length) {
+        C.servicios = prendidos;
+        C.serviciosApagados = apagados;
+        C.ordenServicios = ids;
+      }
+    }
 
     const estilos = cfg.estilos || {};
     Object.keys(C.estilos).forEach((id) => {

@@ -607,8 +607,10 @@
     $("#doneClose").addEventListener("click", closeDone);
     $("#doneWhats").addEventListener("click", () => setTimeout(closeDone, 400));
     $$('[data-quick="combo"]').forEach((a) => a.addEventListener("click", () => {
-      selectWho("adulto", "clasico");
-      state.beard = true; $("#beard").checked = true; onServiceChange();
+      // el combo es corte de adulto + barba; si el barbero lo apagó, el primer corte que lleve barba
+      const id = C.servicios.adulto ? "adulto" : Object.keys(C.servicios).find((k) => C.servicios[k].barba) || Object.keys(C.servicios)[0];
+      selectWho(id, (C.servicios[id].estilos || []).includes("clasico") ? "clasico" : null);
+      state.beard = !!C.servicios[id].barba; $("#beard").checked = state.beard; onServiceChange();
       goStep(1, false);
     }));
     document.addEventListener("keydown", (e) => {
@@ -643,6 +645,8 @@
     renderPrices();
     renderVisit();
     renderWho();
+    if (state.who && !C.servicios[state.who]) { state.who = null; state.style = null; } // lo apagaron o lo borraron
+    else if (state.who) selectWho(state.who, state.style);
     if (state.date) { renderDays(); renderPromoHint(); renderSlots(); }
     updateTicket();
     ["#promoList", "#priceList", "#hours"].forEach((sel) => observar($(sel)));
