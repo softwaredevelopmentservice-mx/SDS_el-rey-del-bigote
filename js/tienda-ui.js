@@ -65,11 +65,7 @@
 
   /* Foto recortada (fondo transparente): con ella el producto "se sale" de su tarjeta, como en SOLE.
      Sin foto se usa el logo (también transparente). Las fotos normales van dentro de la tarjeta. */
-  const RECORTES = Object.assign({
-    "assets/productos-pomada.jpg": "assets/productos-pomada-recorte.webp",
-    "assets/productos-fussion-blue.jpg": "assets/productos-fussion-blue-recorte.webp",
-  }, C.recortes || {});
-  const recorte = (p) => RECORTES[p.foto] || (/\.(png|webp)(\?|$)/i.test(p.foto || "") ? p.foto : (!p.foto ? "assets/logo.svg" : ""));
+  const recorte = T.recorte; // está en tienda.js (lo comparte el panel)
 
   function precioHTML(p) {
     const pr = T.vigente(p);
@@ -155,7 +151,7 @@
   /* ---------- Destacados: carrusel que escala (igual que SOLE) ---------- */
   let carRO = null;
   function renderCar() {
-    const lista = visibles().filter((p) => p.stock > 0).sort((a, b) => (RECORTES[b.foto] ? 1 : 0) - (RECORTES[a.foto] ? 1 : 0)).slice(0, 7);
+    const lista = visibles().filter((p) => p.stock > 0).sort((a, b) => (T.tieneRecorte(b) ? 1 : 0) - (T.tieneRecorte(a) ? 1 : 0)).slice(0, 7);
     const ok = lista.length >= 3;
     $("#carw").hidden = !ok; $("#spotHead").hidden = !ok;
     if (!ok) return;

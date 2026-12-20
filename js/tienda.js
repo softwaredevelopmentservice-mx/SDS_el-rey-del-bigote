@@ -268,7 +268,17 @@ window.TIENDA = (function () {
     return res.json();
   }
 
+  /* Foto recortada (fondo transparente): con ella el producto "se sale" de su tarjeta (diseño SOLE).
+     Sin foto se usa el logo. Las fotos normales (con fondo) van dentro de la tarjeta: devuelve "". */
+  const RECORTES = Object.assign({
+    "assets/productos-pomada.jpg": "assets/productos-pomada-recorte.webp",
+    "assets/productos-fussion-blue.jpg": "assets/productos-fussion-blue-recorte.webp",
+  }, C.recortes || {});
+  const recorte = (p) => RECORTES[p.foto] || (/\.(png|webp)(\?|$)/i.test(p.foto || "") ? p.foto : (!p.foto ? "assets/logo.svg" : ""));
+  const tieneRecorte = (p) => !!RECORTES[p.foto];
+
   return {
+    recorte, tieneRecorte,
     TIPOS, MAX_PIEZAS, hoyISO, money, normalizar, validar, vigente, etiqueta, precioUnitario, linea,
     cotizar, detalleTexto, ordenar, moverExistencias, demo, inicial, traer, pedir,
   };

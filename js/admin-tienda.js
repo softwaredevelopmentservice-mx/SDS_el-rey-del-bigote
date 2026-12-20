@@ -172,20 +172,20 @@
       box.innerHTML = `<li class="empty"><b>Sin productos</b>Agrega el primero con “Nuevo producto”.</li>`;
       return;
     }
+    // Mismo diseño que la tienda del sitio (tarjeta SOLE): tocar la tarjeta abre el editor.
     box.innerHTML = state.productos.map((p, i) => {
-      const pt = promoTexto(p);
-      return `<li style="--i:${i}"><button type="button" class="prod-row${p.visible ? "" : " is-hidden"}" data-edit="${esc(p.id)}">
-        <span class="prod-row-img">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : `<img src="assets/logo.svg" alt="" class="ph">`}</span>
-        <span class="prod-row-info">
-          <b>${esc(p.nombre)}</b>
-          <small>${esc(p.categoria || "Sin categoría")} · ${money(p.precio)}</small>
-          ${pt ? `<em>${esc(pt)}</em>` : ""}
-        </span>
-        <span class="prod-row-side">
-          <span class="stock ${p.stock < 1 ? "is-out" : p.stock <= 3 ? "is-low" : ""}">${p.stock < 1 ? "Agotado" : p.stock + (p.stock === 1 ? " pieza" : " piezas")}</span>
-          ${p.visible ? "" : `<span class="pill pill-note">Oculto</span>`}
-        </span>
-      </button></li>`;
+      const pt = promoTexto(p), rec = T.recorte(p), agotado = p.stock < 1;
+      const arte = rec ? `<img src="${esc(rec)}" alt=""${rec.endsWith(".svg") ? ' class="es-logo"' : ""} draggable="false">`
+        : `<img src="${esc(p.foto)}" alt="" class="es-foto" draggable="false">`;
+      return `<li class="pc${agotado ? " is-out" : ""}${rec ? "" : " sin-recorte"}${p.visible ? "" : " is-hidden"}" style="--i:${i}">
+        <button type="button" class="in" data-edit="${esc(p.id)}" aria-label="Editar ${esc(p.nombre)}">
+          ${pt ? `<span class="tag">${esc(pt)}</span>` : ""}
+          <span class="sh2"><span class="shoe">${arte}</span></span>
+          <span class="br">${esc(p.categoria || "Sin categoría")}${p.visible ? "" : " · <b>Oculto</b>"}</span>
+          <span class="h3">${esc(p.nombre)}</span>
+          <span class="row"><b>${money(p.precio)}</b>
+            <span class="stock ${agotado ? "is-out" : p.stock <= 3 ? "is-low" : ""}">${agotado ? "Agotado" : p.stock + (p.stock === 1 ? " pieza" : " piezas")}</span></span>
+        </button></li>`;
     }).join("");
   }
 

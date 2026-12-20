@@ -327,3 +327,28 @@
 .panel-instalar { padding-top: 16px; }
 .panel-instalar:has(> [hidden]) { display: none; }
 .panel-instalar .sdsi-banner { max-width: none; }
+
+/* Productos del panel con el mismo diseño de la tienda del sitio (tarjetas SOLE de styles.css) */
+.prods-admin.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 16px; row-gap: 8px; list-style: none; margin: 18px 0 0; padding: 0; }
+.prods-admin.grid > .pc { padding-top: 20%; animation: up .55s cubic-bezier(.2,.8,.2,1) calc(var(--i, 0) * 70ms) both; }
+.prods-admin.grid > .pc.sin-recorte { padding-top: 8px; }
+.prods-admin.grid > .empty { grid-column: 1 / -1; }
+.prods-admin .pc .in { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; display: block; }
+.prods-admin .pc .in > * { display: block; position: relative; z-index: 2; }
+.prods-admin .pc .in > .sh2 { position: absolute; z-index: 1; }
+.prods-admin .pc.sin-recorte .in > .sh2 { position: relative; }
+.prods-admin .pc .in > .tag { display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prods-admin .pc .h3 { font-size: 16px; font-weight: 600; margin-top: 2px; line-height: 1.2; }
+.prods-admin .pc .row { display: flex; }
+.prods-admin .pc .br b { color: var(--gold-l); font-weight: 700; }
+.prods-admin .pc.is-hidden .in { border-style: dashed; opacity: .6; }
+@media (max-width: 560px) {
+  .prods-admin.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .prods-admin .pc .in { padding: 10px 10px 12px; border-radius: 18px; }
+  .prods-admin .pc:not(.sin-recorte) .in { padding-top: 55%; }
+  .prods-admin .pc .h3 { font-size: 14px; }
+  .prods-admin .pc .row { flex-wrap: wrap; gap: 4px; }
+  .prods-admin .pc .row b { font-size: 15px; }
+}
+.prods-admin .pc .sh2, .prods-admin .pc .shoe { display: block; }
+.prods-admin.grid { margin-top: 28px; }
