@@ -5,6 +5,8 @@
   "use strict";
   const sp = document.getElementById("splash");
   if (!sp || sp.hidden) return;
+  // si por algo no cargó su estilo, no se muestra (nunca dejar el logo gigante encima de la página)
+  if (getComputedStyle(sp).position !== "fixed") { sp.remove(); return; }
   try { sessionStorage.setItem("rdb-splash", "1"); } catch (e) { /* */ }
   document.documentElement.classList.add("con-splash");
   const logo = sp.querySelector(".sp-logo");

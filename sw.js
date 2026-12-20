@@ -2,8 +2,9 @@
    - Páginas (HTML): primero la red; si no hay internet, la última copia guardada.
    - CSS, JS, imágenes y fuentes: primero la copia guardada, y se actualiza por detrás.
    - La API (otro dominio) nunca se guarda: citas, pedidos y piezas siempre van en vivo.
-   Al cambiar archivos del sitio, sube VERSION para que los celulares tomen lo nuevo. */
-const VERSION = "rdb-2026-12-19b";
+   Al cambiar archivos del sitio, sube VERSION aquí y el ?v= de index.html y admin.html (los dos el mismo):
+   así la página nueva nunca se mezcla con CSS/JS viejo guardado en el celular. */
+const VERSION = "rdb-2026-12-19c";
 const BASE = [
   "./", "index.html", "admin.html", "css/styles.css", "css/admin.css",
   "js/config.js", "js/negocio.js", "js/tienda.js", "js/app.js", "js/tienda-ui.js", "js/pantallas.js", "js/pwa.js", "js/avisos.js", "js/cuenta.js", "js/splash.js",
@@ -43,7 +44,7 @@ self.addEventListener("fetch", (e) => {
     const red = fetch(req).then((res) => {
       if (res.ok || res.type === "opaque") { const copia = res.clone(); caches.open(VERSION).then((c) => c.put(req, copia)); }
       return res;
-    }).catch(() => guardada);
+    }).catch(() => guardada || caches.match(req, { ignoreSearch: true }));
     return guardada || red;
   }));
 });
@@ -58,7 +59,7 @@ self.addEventListener("push", (e) => {
   e.waitUntil(self.registration.showNotification(titulo, {
     body: m.cuerpo || "",
     icon: (m.url || "").startsWith("/admin") ? "assets/panel-192.png" : "assets/app-192.png",
-    badge: "assets/badge-96.png", "assets/productos-pomada-recorte.webp", "assets/productos-fussion-blue-recorte.webp",
+    badge: "assets/badge-96.png",
     image: m.imagen || undefined,
     tag: m.tag || undefined,
     renotify: !!m.tag,
