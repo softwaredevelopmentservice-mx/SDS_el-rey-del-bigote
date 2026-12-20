@@ -920,3 +920,21 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 :root { --sdsi-acento: var(--gold); --sdsi-sobre-acento: var(--on-gold); --sdsi-tarjeta: var(--ink-3); --sdsi-texto: var(--white); --sdsi-suave: var(--mute); --sdsi-linea: var(--line); --sdsi-titulo: var(--f-display); }
 .sdsi-card h2 { font-weight: 900; text-transform: uppercase; font-size: 1.9rem; line-height: 1; }
 .instalar.sdsi-banner { animation: fadeUp .6s var(--ease) 1s both; }
+
+/* Ventana para pedir la cancelación de una cita */
+.cancel-hoja .guia-card h2 { margin-bottom: 12px; }
+.cancel-cita { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding: 14px 16px; border-radius: 14px; background: var(--ink-2, #15161a); border: 1px solid rgba(240,138,142,.45); margin-bottom: 16px; }
+.cancel-cita .cc-dia { font-weight: 700; }
+.cancel-cita strong { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-family: var(--f-display); font-weight: 900; font-size: 1.8rem; line-height: 1; }
+.cancel-cita small { color: var(--mute); }
+.cc-lbl { margin: 0 0 8px !important; color: var(--mute); font-size: .875rem; font-weight: 600; }
+.cc-lbl em { font-style: normal; opacity: .8; font-weight: 500; }
+.cc-motivos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.cc-motivos button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; color: var(--white); font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; }
+.cc-motivos button.on { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.cc-otro { width: 100%; min-height: 46px; padding: 0 14px; margin-bottom: 10px; border-radius: 12px; background: var(--ink-2, #15161a); border: 1.5px solid var(--line); color: var(--white); font: inherit; }
+.cc-otro:focus { outline: none; border-color: var(--gold-l); }
+.cancel-hoja .mc-nota { margin: 4px 0 14px !important; font-size: .85rem; }
+.cancel-hoja .err { color: #f06a6f; font-size: .85rem; margin: 0 0 10px !important; }
+.cancel-hoja .err:empty { display: none; }
+.cancel-hoja .btn-lg { width: 100%; }

@@ -184,37 +184,75 @@
       : `<li class="mc-vacia">No tienes citas apartadas.</li>`;
   }
 
-  /* Solicitar cancelación: formulario corto dentro de la cita; la barbería la aprueba o la rechaza. */
-  $("#misCitas").addEventListener("click", async (e) => {
-    const b = e.target.closest("[data-cancelar]"), env = e.target.closest("[data-enviar-cancel]"), no = e.target.closest("[data-no-cancel]");
-    if (b) {
-      const li = b.closest("li");
-      b.remove();
-      li.insertAdjacentHTML("beforeend", `<div class="mc-form">
-        <label class="field"><span>¿Por qué? <em>(opcional)</em></span><input type="text" maxlength="200" placeholder="Ej. me salió un pendiente"></label>
-        <p class="mc-nota">${datos.cancelacion.horas ? `Se puede pedir hasta ${datos.cancelacion.horas} ${datos.cancelacion.horas === 1 ? "hora" : "horas"} antes. ` : ""}La barbería te responde por aquí.</p>
-        <div class="mc-acc"><button type="button" class="btn btn-red btn-sm" data-enviar-cancel="${esc(li.dataset.cita)}">Enviar solicitud</button>
-        <button type="button" class="btn btn-line btn-sm" data-no-cancel>No, la conservo</button></div><p class="err" data-err></p></div>`);
-      li.querySelector(".mc-form input").focus();
-    } else if (no) {
-      pintarCitas();
-    } else if (env) {
-      const li = env.closest("li");
+  /* Solicitar cancelación: una ventana solo para esa cita (día, hora, servicio), con motivos rápidos.
+     La barbería la aprueba o la rechaza y le llega la respuesta como aviso. */
+  const MOTIVOS = ["Me salió un pendiente", "No me siento bien", "Quiero otro día", "Otro motivo"];
+  let hojaCancel = null;
+  function abrirCancelacion(id) {
+    const c = datos.citas.find((x) => x.id === id);
+    if (!c) return;
+    if (!hojaCancel) {
+      hojaCancel = document.createElement("div");
+      hojaCancel.className = "guia cancel-hoja";
+      hojaCancel.hidden = true;
+      document.body.appendChild(hojaCancel);
+      hojaCancel.addEventListener("click", (e) => { if (e.target === hojaCancel || e.target.closest("[data-no-cancel]")) cerrarCancelacion(); });
+      hojaCancel.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarCancelacion(); });
+    }
+    const horas = datos.cancelacion.horas;
+    hojaCancel.innerHTML = `<div class="guia-card" role="dialog" aria-modal="true" aria-labelledby="cancelT" tabindex="-1">
+      <h2 id="cancelT">Cancelar esta cita</h2>
+      <div class="cancel-cita">
+        <span class="cc-dia">${esc(fechaLarga(c.fecha))}</span><strong>${fmt12(c.hora)}</strong>
+        <small>${esc(c.servicio)}${c.barbero ? " · con " + esc(barbero(c.barbero)) : ""}</small>
+      </div>
+      <p class="cc-lbl">¿Por qué? <em>(opcional)</em></p>
+      <div class="cc-motivos">${MOTIVOS.map((m) => `<button type="button" data-motivo="${esc(m)}">${esc(m)}</button>`).join("")}</div>
+      <input type="text" class="cc-otro" maxlength="200" placeholder="Cuéntanos (opcional)" hidden>
+      <p class="mc-nota">${horas ? `Se puede pedir hasta ${horas} ${horas === 1 ? "hora" : "horas"} antes. ` : ""}La barbería te responde con un aviso.</p>
+      <p class="err" data-err></p>
+      <button type="button" class="btn btn-red btn-lg" data-enviar-cancel="${esc(c.id)}">Solicitar cancelación</button>
+      <button type="button" class="guia-cerrar" data-no-cancel>No, la conservo</button>
+    </div>`;
+    let motivo = "";
+    const otro = hojaCancel.querySelector(".cc-otro");
+    hojaCancel.querySelectorAll("[data-motivo]").forEach((m) => m.addEventListener("click", () => {
+      const on = !m.classList.contains("on");
+      hojaCancel.querySelectorAll("[data-motivo]").forEach((x) => x.classList.remove("on"));
+      m.classList.toggle("on", on);
+      motivo = on ? m.dataset.motivo : "";
+      otro.hidden = !(on && motivo === "Otro motivo");
+      if (!otro.hidden) otro.focus();
+    }));
+    const env = hojaCancel.querySelector("[data-enviar-cancel]");
+    env.addEventListener("click", async () => {
       env.disabled = true; env.textContent = "Enviando…";
+      const texto = motivo === "Otro motivo" ? otro.value.trim() : [motivo, otro.hidden ? "" : otro.value.trim()].filter(Boolean).join(". ");
       try {
-        await api("solicitarCancelacion", { id: env.dataset.enviarCancel, motivo: li.querySelector(".mc-form input").value.trim() });
-        const c = datos.citas.find((x) => x.id === env.dataset.enviarCancel);
-        if (c) c.solicitud = "pendiente";
+        await api("solicitarCancelacion", { id: c.id, motivo: texto });
+        c.solicitud = "pendiente";
         pintarCitas();
+        hojaCancel.querySelector(".guia-card").innerHTML = `<h2>Solicitud enviada</h2>
+          <div class="cancel-cita"><span class="cc-dia">${esc(fechaLarga(c.fecha))}</span><strong>${fmt12(c.hora)}</strong><small>${esc(c.servicio)}</small></div>
+          <p class="mc-nota">Tu cita sigue apartada hasta que la barbería responda. Te llega un aviso con la respuesta.</p>
+          <button type="button" class="btn btn-red btn-lg" data-no-cancel>Listo</button>`;
       } catch (err) {
-        env.disabled = false; env.textContent = "Enviar solicitud";
-        li.querySelector("[data-err]").textContent = {
-          tarde: `Ya es muy tarde para pedirlo en línea (mínimo ${datos.cancelacion.horas} h antes). Escríbenos por WhatsApp.`,
+        env.disabled = false; env.textContent = "Solicitar cancelación";
+        hojaCancel.querySelector("[data-err]").textContent = {
+          tarde: `Ya es muy tarde para pedirlo en línea (mínimo ${horas} h antes). Escríbenos por WhatsApp.`,
           "no-permitido": "La barbería no tiene activas las cancelaciones en línea. Escríbenos por WhatsApp.",
           pendiente: "Ya la pediste; espera la respuesta.",
         }[err.message] || "No se pudo enviar. Inténtalo otra vez.";
       }
-    }
+    });
+    hojaCancel.hidden = false;
+    document.body.style.overflow = "hidden";
+    hojaCancel.querySelector(".guia-card").focus();
+  }
+  function cerrarCancelacion() { if (hojaCancel) hojaCancel.hidden = true; document.body.style.overflow = ""; }
+  $("#misCitas").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cancelar]");
+    if (b) abrirCancelacion(b.dataset.cancelar);
   });
 
   /* ---------- bandeja de avisos ---------- */
