@@ -45,6 +45,7 @@
   const cajas = [...document.querySelectorAll("div[data-instalar]")];
   const ocultar = () => cajas.forEach((c) => { c.hidden = true; });
   const CERRADA = "sdsi-cerrada-" + (CFG.clave || NOMBRE);
+  const PENDIENTE = "sdsi-guia-pendiente";
   const cerrada = () => { try { return localStorage.getItem(CERRADA) === "1"; } catch (e) { return false; } };
   let evento = null; // beforeinstallprompt guardado (Chrome en Android)
 
@@ -169,7 +170,10 @@
     d.querySelector(".sdsi-card").focus();
     return d;
   }
-  function cerrar(d) { d.hidden = true; clearInterval(timer); document.documentElement.classList.remove("sdsi-abierta"); }
+  function cerrar(d) {
+    d.hidden = true; clearInterval(timer); document.documentElement.classList.remove("sdsi-abierta");
+    try { sessionStorage.removeItem(PENDIENTE); } catch (e) { /* nada */ }
+  }
 
   function urlConGuia() { const u = new URL(location.href); u.searchParams.set("instalar", "1"); return u; }
 
@@ -251,12 +255,20 @@
     guia();
   }
 
-  // Llegó desde "Abrir en Safari/Chrome": se abre sola la guía y se limpia el enlace.
+  /* Llegó desde "Abrir en Safari/Chrome": se abre sola la guía y se limpia el enlace.
+     Se recuerda en la sesión hasta que la cierre: si la página se recarga sola (p. ej. al llegar
+     una versión nueva del sitio), la guía vuelve a abrirse en vez de perderse. */
   if (/[?&]instalar=1/.test(location.search)) {
     const limpio = new URL(location.href);
     limpio.searchParams.delete("instalar");
     history.replaceState(history.state, "", limpio.pathname + limpio.search + limpio.hash);
-    if (!instalada() && (esSafari || esChrome)) window.addEventListener("load", () => setTimeout(() => { if (!evento) guia(); }, 600));
+    try { sessionStorage.setItem(PENDIENTE, "1"); } catch (e) { /* nada */ }
+  }
+  let pendiente = false;
+  try { pendiente = sessionStorage.getItem(PENDIENTE) === "1"; } catch (e) { /* nada */ }
+  if (pendiente && !instalada() && (esSafari || esChrome)) {
+    const abrir = () => setTimeout(() => { if ((esIOS || !evento) && !document.querySelector(".sdsi-hoja:not([hidden])")) guia(); }, 900);
+    if (document.readyState === "complete") abrir(); else window.addEventListener("load", abrir);
   }
 
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); evento = e; pintar(); });

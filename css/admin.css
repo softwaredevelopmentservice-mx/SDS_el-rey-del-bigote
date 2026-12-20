@@ -370,3 +370,17 @@
 .prods-admin .pc .editar:active { transform: scale(.92); }
 @media (max-width: 560px) { .prods-admin .pc .editar { width: 36px; height: 36px; } .prods-admin .pc .row b { flex-basis: 100%; } .prods-admin .pc .row .stock { margin-right: auto; } }
 #avisosAcc .ejemplos { flex-basis: 100%; width: 100%; margin-top: 10px; }
+
+/* "Activa los avisos" arriba del panel */
+.panel-avisos { padding-top: 12px; }
+.panel-avisos[hidden] { display: none; }
+.avisos-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 14px; background: var(--ink-3); border: 1px solid rgba(217,178,74,.45); animation: fadeUp .5s var(--ease) both; }
+.avisos-banner.ok { border-color: var(--line); }
+.avisos-campana { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--gold); color: var(--on-gold); font-weight: 900; }
+.avisos-banner-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.avisos-banner-txt b { font-size: .9375rem; }
+.avisos-banner-txt span { color: var(--mute); font-size: .8125rem; }
+.avisos-banner .btn { flex: none; }
+.avisos-x { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--mute); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.avisos-banner-msg { flex-basis: 100%; margin: 0; color: #ff8a80; font-size: .8125rem; }
+.avisos-banner-msg:empty { display: none; }
