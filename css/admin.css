@@ -324,3 +324,6 @@
 .login-sesion { margin: 4px 0 0; font-size: .85rem; line-height: 1.4; color: var(--mute); text-align: center; }
 .login-sesion strong { color: var(--white); font-weight: 600; }
 .sesion-hasta { margin: 2px 0 0; font-size: .82rem; color: var(--mute); }
+.panel-instalar { padding-top: 16px; }
+.panel-instalar:has(> [hidden]) { display: none; }
+.panel-instalar .sdsi-banner { max-width: none; }

@@ -1,0 +1,67 @@
+/* SDS · Guía para instalar como app (va con js/sds-instalar.js). Versión 1.
+   Cada sitio cambia solo estas variables en su propio CSS (:root { --sdsi-acento: …; }). */
+:root {
+  --sdsi-acento: #d9b24a;         /* botones, anillos de "toca aquí", puntos */
+  --sdsi-sobre-acento: #15110a;   /* texto encima del acento */
+  --sdsi-tarjeta: #1c1e24;        /* fondo de la hoja */
+  --sdsi-texto: #f4f2ee;
+  --sdsi-suave: #9aa0ab;          /* textos secundarios */
+  --sdsi-linea: #2e323b;
+  --sdsi-velo: rgba(8, 9, 11, .78);
+  --sdsi-titulo: inherit;         /* letra de los títulos */
+  --sdsi-radio: 18px;
+}
+
+/* invitación */
+.sdsi-banner { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 14px; background: var(--sdsi-tarjeta); border: 1px solid var(--sdsi-linea); color: var(--sdsi-texto); max-width: 440px; }
+.sdsi-banner[hidden] { display: none; }
+.sdsi-banner img { width: 44px; height: 44px; border-radius: 10px; flex: none; }
+.sdsi-banner-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.sdsi-banner-txt b { font-size: .9375rem; }
+.sdsi-banner-txt span { color: var(--sdsi-suave); font-size: .8125rem; }
+.sdsi-banner .sdsi-btn { margin-left: auto; width: auto; flex: none; }
+.sdsi-x { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--sdsi-suave); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+
+/* botones */
+.sdsi-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 50px; padding: 0 20px; border: 1px solid var(--sdsi-acento); border-radius: 999px; background: var(--sdsi-acento); color: var(--sdsi-sobre-acento); font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s, opacity .2s; }
+.sdsi-btn:active { transform: scale(.97); }
+.sdsi-btn + .sdsi-btn { margin-top: 10px; }
+.sdsi-btn-sm { min-height: 38px; padding: 0 16px; font-size: .875rem; }
+.sdsi-btn-linea { background: transparent; color: var(--sdsi-texto); border-color: var(--sdsi-linea); }
+.sdsi-btn svg { flex: none; }
+
+/* hoja */
+.sdsi-hoja { position: fixed; inset: 0; z-index: 130; display: grid; align-items: end; background: var(--sdsi-velo); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: sdsiFade .25s both; }
+.sdsi-hoja[hidden] { display: none; }
+.sdsi-card { margin: 0 auto; width: min(520px, 100%); max-height: 94vh; overflow-y: auto; padding: 26px 22px calc(26px + env(safe-area-inset-bottom, 0px)); border-radius: var(--sdsi-radio) var(--sdsi-radio) 0 0; background: var(--sdsi-tarjeta); border-top: 1px solid var(--sdsi-linea); color: var(--sdsi-texto); animation: sdsiSube .4s cubic-bezier(.2,.8,.2,1) both; }
+.sdsi-card:focus { outline: none; }
+.sdsi-card h2 { margin: 0 0 14px; font-family: var(--sdsi-titulo); font-size: 1.7rem; line-height: 1.05; }
+.sdsi-card p { color: var(--sdsi-suave); margin: 0 0 18px; line-height: 1.45; }
+.sdsi-card p b, .sdsi-card figcaption b { color: var(--sdsi-texto); }
+.sdsi-card svg:not(.sdsi-dibujo) { vertical-align: -4px; }
+.sdsi-nota { margin: 14px 0 6px !important; font-size: .875rem; }
+.sdsi-cerrar { display: block; margin: 6px auto 0; padding: 10px; border: 0; background: none; color: var(--sdsi-suave); font: inherit; font-weight: 600; cursor: pointer; }
+
+/* pasos con dibujos */
+.sdsi-paso { margin: 0; display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: center; min-height: 250px; animation: sdsiFade .35s both; }
+.sdsi-paso[hidden] { display: none; }
+.sdsi-dibujo { width: 150px; height: auto; display: block; }
+.sdsi-paso figcaption { display: flex; flex-direction: column; gap: 6px; }
+.sdsi-paso figcaption b { font-size: 1.1rem; line-height: 1.2; }
+.sdsi-paso figcaption > span:last-child { color: var(--sdsi-suave); font-size: .9rem; line-height: 1.45; }
+.sdsi-paso figcaption svg { color: var(--sdsi-acento); }
+.sdsi-paso-n { color: var(--sdsi-acento); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.sdsi-toque { fill: none; stroke: var(--sdsi-acento); stroke-width: 2.5; transform-box: fill-box; transform-origin: center; }
+.sdsi-toque:not(.sdsi-toque-2) { fill: var(--sdsi-acento); fill-opacity: .25; }
+.sdsi-toque-2 { animation: sdsiToque 1.6s cubic-bezier(.2,.8,.2,1) infinite; }
+.sdsi-nav { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 16px; }
+.sdsi-nav .sdsi-flecha { width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; margin: 0; }
+.sdsi-puntos { display: flex; gap: 8px; }
+.sdsi-puntos button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: var(--sdsi-linea); cursor: pointer; transition: background-color .25s, width .25s; }
+.sdsi-puntos button[aria-current="true"] { width: 22px; border-radius: 5px; background: var(--sdsi-acento); }
+@media (max-width: 380px) { .sdsi-paso { grid-template-columns: 124px 1fr; gap: 12px; } .sdsi-dibujo { width: 124px; } }
+
+@keyframes sdsiFade { from { opacity: 0; } }
+@keyframes sdsiSube { from { transform: translateY(40px); opacity: 0; } }
+@keyframes sdsiToque { from { transform: scale(1); opacity: .9; } to { transform: scale(2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sdsi-toque-2 { animation: none; opacity: 0; } .sdsi-hoja, .sdsi-card, .sdsi-paso { animation: none; } }

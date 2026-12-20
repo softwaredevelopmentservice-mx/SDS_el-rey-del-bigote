@@ -4,10 +4,10 @@
    - La API (otro dominio) nunca se guarda: citas, pedidos y piezas siempre van en vivo.
    Al cambiar archivos del sitio, sube VERSION aquí y el ?v= de index.html y admin.html (los dos el mismo):
    así la página nueva nunca se mezcla con CSS/JS viejo guardado en el celular. */
-const VERSION = "rdb-2026-12-19d";
+const VERSION = "rdb-2026-12-19f";
 const BASE = [
   "./", "index.html", "admin.html", "css/styles.css", "css/admin.css",
-  "js/config.js", "js/negocio.js", "js/tienda.js", "js/app.js", "js/tienda-ui.js", "js/pantallas.js", "js/pwa.js", "js/avisos.js", "js/cuenta.js", "js/splash.js",
+  "js/config.js", "js/negocio.js", "js/tienda.js", "js/app.js", "js/tienda-ui.js", "js/pantallas.js", "js/pwa.js", "js/sds-instalar.js", "css/sds-instalar.css", "js/avisos.js", "js/cuenta.js", "js/splash.js",
   "js/admin.js", "js/admin-tienda.js", "js/admin-clientes.js", "assets/logo.svg", "assets/icono.svg", "assets/app-192.png", "assets/panel-192.png", "assets/badge-96.png", "assets/productos-pomada-recorte.webp", "assets/productos-fussion-blue-recorte.webp",
 ];
 
