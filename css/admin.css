@@ -319,3 +319,8 @@
 .ficha-lista .vacio { color: var(--mute); }
 .ficha-cliente { max-height: 88vh; overflow-y: auto; }
 .auto-bloque .set-f.wide { flex-basis: 100%; }
+
+/* aviso de cuánto dura la sesión del panel */
+.login-sesion { margin: 4px 0 0; font-size: .85rem; line-height: 1.4; color: var(--mute); text-align: center; }
+.login-sesion strong { color: var(--white); font-weight: 600; }
+.sesion-hasta { margin: 2px 0 0; font-size: .82rem; color: var(--mute); }

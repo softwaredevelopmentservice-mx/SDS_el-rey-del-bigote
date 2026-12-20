@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261219c">
+  <link rel="stylesheet" href="css/styles.css?v=20261219d">
 </head>
 <body>
   <!-- Pantalla de carga (mismo diseño que SOLE, con el logo del Rey). Una vez por sesión. Ver js/splash.js -->
@@ -359,6 +359,7 @@
             <label class="field"><span>NIP de 4 números <em>· para entrar desde otro celular</em></span><input name="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" pattern="[0-9]{4}" required placeholder="••••"></label>
             <p class="err" data-err role="alert"></p>
             <button class="btn btn-red btn-lg" type="submit">Crear mi cuenta</button>
+            <p class="cuenta-nota">Tu cuenta se queda abierta en este celular por 6 meses. Para cerrarla antes, toca Salir.</p>
           </form>
 
           <form id="formEntrar" class="cuenta-form" role="tabpanel" aria-labelledby="segEntrar" novalidate hidden>
@@ -366,6 +367,7 @@
             <label class="field"><span>NIP</span><input name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" required placeholder="••••"></label>
             <p class="err" data-err role="alert"></p>
             <button class="btn btn-red btn-lg" type="submit">Entrar</button>
+            <p class="cuenta-nota">Tu cuenta se queda abierta en este celular por 6 meses. Para cerrarla antes, toca Salir.</p>
             <p class="cuenta-nota">¿Olvidaste tu NIP? Escríbenos por WhatsApp y te ayudamos.</p>
           </form>
         </div>
@@ -429,15 +431,15 @@
     <a href="#cuenta" data-tab="cuenta"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Cuenta</span><b class="tab-badge tab-dot" id="tabCuenta" hidden></b></a>
   </nav>
 
-  <script src="js/config.js?v=20261219c"></script>
-  <script src="js/negocio.js?v=20261219c"></script>
-  <script src="js/tienda.js?v=20261219c"></script>
-  <script src="js/app.js?v=20261219c"></script>
-  <script src="js/tienda-ui.js?v=20261219c"></script>
-  <script src="js/pwa.js?v=20261219c"></script>
-  <script src="js/avisos.js?v=20261219c"></script>
-  <script src="js/cuenta.js?v=20261219c"></script>
-  <script src="js/pantallas.js?v=20261219c"></script>
-  <script src="js/splash.js?v=20261219c"></script>
+  <script src="js/config.js?v=20261219d"></script>
+  <script src="js/negocio.js?v=20261219d"></script>
+  <script src="js/tienda.js?v=20261219d"></script>
+  <script src="js/app.js?v=20261219d"></script>
+  <script src="js/tienda-ui.js?v=20261219d"></script>
+  <script src="js/pwa.js?v=20261219d"></script>
+  <script src="js/avisos.js?v=20261219d"></script>
+  <script src="js/cuenta.js?v=20261219d"></script>
+  <script src="js/pantallas.js?v=20261219d"></script>
+  <script src="js/splash.js?v=20261219d"></script>
 </body>
 </html>

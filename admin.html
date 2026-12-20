@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261219c">
-  <link rel="stylesheet" href="css/admin.css?v=20261219c">
+  <link rel="stylesheet" href="css/styles.css?v=20261219d">
+  <link rel="stylesheet" href="css/admin.css?v=20261219d">
 </head>
 <body class="admin">
 
@@ -34,6 +34,7 @@
       </label>
       <p class="err" id="pinErr" role="alert"></p>
       <button type="submit" class="btn btn-red btn-lg" id="loginBtn">Entrar</button>
+      <p class="login-sesion">Tu sesión se queda abierta <strong>30 días</strong> en este celular. Para cerrarla antes, toca <strong>Salir</strong>.</p>
       <p class="demo-hint" id="demoHint" hidden>Modo demo con citas de ejemplo. PIN: <strong>1234</strong></p>
     </form>
     <div class="instalar login-instalar" data-instalar="panel" hidden></div>
@@ -64,6 +65,7 @@
       <section class="hello">
         <h1 class="h2" id="hello">Hola</h1>
         <p class="lead" id="today"></p>
+        <p class="sesion-hasta" id="sesionHasta"></p>
       </section>
 
       <div class="solicitudes" id="solicitudes" hidden></div>
@@ -334,13 +336,13 @@
     <a href="#negocio" data-tab="negocio"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Negocio</span></a>
   </nav>
 
-  <script src="js/config.js?v=20261219c"></script>
-  <script src="js/negocio.js?v=20261219c"></script>
-  <script src="js/tienda.js?v=20261219c"></script>
-  <script src="js/admin.js?v=20261219c"></script>
-  <script src="js/admin-tienda.js?v=20261219c"></script>
-  <script src="js/avisos.js?v=20261219c"></script>
-  <script src="js/admin-clientes.js?v=20261219c"></script>
-  <script src="js/pwa.js?v=20261219c"></script>
+  <script src="js/config.js?v=20261219d"></script>
+  <script src="js/negocio.js?v=20261219d"></script>
+  <script src="js/tienda.js?v=20261219d"></script>
+  <script src="js/admin.js?v=20261219d"></script>
+  <script src="js/admin-tienda.js?v=20261219d"></script>
+  <script src="js/avisos.js?v=20261219d"></script>
+  <script src="js/admin-clientes.js?v=20261219d"></script>
+  <script src="js/pwa.js?v=20261219d"></script>
 </body>
 </html>

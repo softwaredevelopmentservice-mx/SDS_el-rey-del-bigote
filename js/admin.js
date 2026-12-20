@@ -155,6 +155,7 @@
       if (!r.ok || !r.token) throw new Error(r.error || "pin");
       state.token = r.token;
       store.set(SESSION_KEY, r.token);
+      store.set(SESSION_KEY + "-hasta", String(Date.now() + 30 * 864e5)); // dura 30 días (igual que en el servidor)
       showApp();
     } catch (e) {
       state.token = "";
@@ -177,6 +178,11 @@
     $("#hello").textContent = `Hola, ${b ? b.nombre : "barbero"}`;
     const hoy = dayLong(iso(today()));
     $("#today").textContent = hoy.charAt(0).toUpperCase() + hoy.slice(1);
+    // cuándo se cierra la sesión sola (las sesiones de antes de este cambio no traen la fecha)
+    const hasta = +store.get(SESSION_KEY + "-hasta");
+    $("#sesionHasta").textContent = hasta > Date.now()
+      ? `Tu sesión sigue abierta hasta el ${new Date(hasta).toLocaleDateString("es-MX", { day: "numeric", month: "long" })}. Luego te pedirá tu PIN.`
+      : "Tu sesión dura 30 días desde que pusiste tu PIN. Luego te lo vuelve a pedir.";
     if (!state.dia) state.dia = iso(today());
     load();
     cargarConfig().then((cambio) => { if (cambio && !$("#board").hidden) render(); });
@@ -200,6 +206,7 @@
     if (state.token && !DEMO) api("logout").catch(() => {}); // cierra la sesión también en el servidor
     store.del(SESSION_KEY);
     state.token = ""; state.citas = [];
+    store.del(SESSION_KEY + "-hasta");
     if (window.ADMIN_TIENDA) window.ADMIN_TIENDA.alSalir();
     $("#app").hidden = true;
     $("#tabbar").hidden = true;
