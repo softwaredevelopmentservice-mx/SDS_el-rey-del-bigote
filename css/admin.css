@@ -459,3 +459,17 @@
 .avisos-campana.grande { width: 64px; height: 64px; border-radius: 18px; margin: 4px auto 0; font-size: 1.6rem; }
 .avisos-campana.grande svg { width: 32px; height: 32px; }
 .avisos-modal .avisos-banner-msg { margin-bottom: 10px; }
+
+/* Notificaciones del panel (campana de arriba) */
+.bandeja-panel .sheet-card { min-height: 50vh; }
+.bj-filtros { display: inline-flex; gap: 4px; padding: 4px; margin: 6px 0 12px; border-radius: 999px; background: var(--ink-2); border: 1px solid var(--line); }
+.bj-filtros button { border: 0; background: none; color: var(--mute); font: inherit; font-weight: 700; font-size: .875rem; padding: 7px 14px; border-radius: 999px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.bj-filtros button[aria-selected="true"] { background: var(--gold); color: var(--on-gold); }
+.bj-filtros b:empty { display: none; }
+.bj-filtros b { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--ink); color: var(--gold-l); font-size: .7rem; display: inline-grid; place-items: center; }
+.bandeja-panel .bandeja li a { align-items: center; position: relative; }
+.bandeja-panel .bj-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(217,178,74,.14); color: var(--gold-l); }
+.bandeja-panel .bj-ico-solicitud { background: rgba(255,138,128,.14); color: #ff8a80; }
+.bandeja-panel .bj-ico-pedido { background: rgba(120,200,255,.12); color: #8fd0ff; }
+.bj-punto { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
+.bandeja .bj-vacia { padding: 28px 12px; text-align: center; color: var(--mute); list-style: none; }
