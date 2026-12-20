@@ -172,20 +172,21 @@
       box.innerHTML = `<li class="empty"><b>Sin productos</b>Agrega el primero con “Nuevo producto”.</li>`;
       return;
     }
-    // Mismo diseño que la tienda del sitio (tarjeta SOLE): tocar la tarjeta abre el editor.
+    // Mismo diseño que la tienda del sitio (tarjeta SOLE); el botón del lápiz abre el editor.
     box.innerHTML = state.productos.map((p, i) => {
       const pt = promoTexto(p), rec = T.recorte(p), agotado = p.stock < 1;
       const arte = rec ? `<img src="${esc(rec)}" alt=""${rec.endsWith(".svg") ? ' class="es-logo"' : ""} draggable="false">`
         : `<img src="${esc(p.foto)}" alt="" class="es-foto" draggable="false">`;
       return `<li class="pc${agotado ? " is-out" : ""}${rec ? "" : " sin-recorte"}${p.visible ? "" : " is-hidden"}" style="--i:${i}">
-        <button type="button" class="in" data-edit="${esc(p.id)}" aria-label="Editar ${esc(p.nombre)}">
+        <div class="in">
           ${pt ? `<span class="tag">${esc(pt)}</span>` : ""}
           <span class="sh2"><span class="shoe">${arte}</span></span>
           <span class="br">${esc(p.categoria || "Sin categoría")}${p.visible ? "" : " · <b>Oculto</b>"}</span>
           <span class="h3">${esc(p.nombre)}</span>
           <span class="row"><b>${money(p.precio)}</b>
-            <span class="stock ${agotado ? "is-out" : p.stock <= 3 ? "is-low" : ""}">${agotado ? "Agotado" : p.stock + (p.stock === 1 ? " pieza" : " piezas")}</span></span>
-        </button></li>`;
+            <span class="stock ${agotado ? "is-out" : p.stock <= 3 ? "is-low" : ""}">${agotado ? "Agotado" : p.stock + (p.stock === 1 ? " pieza" : " piezas")}</span>
+            <button type="button" class="add-round editar" data-edit="${esc(p.id)}" aria-label="Editar ${esc(p.nombre)}" title="Editar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button></span>
+        </div></li>`;
     }).join("");
   }
 
@@ -234,8 +235,14 @@
 
   function pintarFoto() {
     const f = state.edit.foto;
-    $("#pFotoPrev").innerHTML = state.subiendo ? loading("Subiendo foto…")
-      : f ? `<img src="${esc(f)}" alt="Foto del producto">` : `<span class="foto-empty"><img src="assets/logo.svg" alt=""><small>Sin foto</small></span>`;
+    // Igual que la ficha del sitio: el producto flota en su escenario dorado (con foto sin fondo).
+    const rec = f ? T.recorte({ foto: f }) : "";
+    const prev = $("#pFotoPrev");
+    prev.classList.toggle("pstage", !state.subiendo && (!!rec || !f));
+    prev.innerHTML = state.subiendo ? loading("Subiendo foto…")
+      : rec ? `<div class="shoe"><img src="${esc(rec)}" alt="Foto del producto"></div>`
+      : f ? `<img src="${esc(f)}" alt="Foto del producto">`
+      : `<span class="foto-empty"><img src="assets/logo.svg" alt=""><small>Sin foto</small></span>`;
     $("#pFotoBtn").textContent = f ? "Cambiar foto" : "Subir foto";
     $("#pFotoQuitar").hidden = !f || state.subiendo;
   }

@@ -96,7 +96,7 @@
 @media (min-width: 700px) { .sheet-card { border-radius: 16px; padding: 28px; } }
 @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } }
 .sheet-card:focus { outline: none; }
-.sheet-x { position: absolute; top: 14px; right: 14px; }
+.sheet-x, .icon-btn.sheet-x { position: absolute; top: 14px; right: 14px; z-index: 2; }
 .sheet-card h2 { margin: 0 44px 4px 0; font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: 2rem; line-height: .95; }
 .sheet-who { margin: 0 0 10px; color: var(--mute); }
 .sheet-card .days { margin-bottom: 4px; }
@@ -333,7 +333,7 @@
 .prods-admin.grid > .pc { padding-top: 20%; animation: up .55s cubic-bezier(.2,.8,.2,1) calc(var(--i, 0) * 70ms) both; }
 .prods-admin.grid > .pc.sin-recorte { padding-top: 8px; }
 .prods-admin.grid > .empty { grid-column: 1 / -1; }
-.prods-admin .pc .in { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; display: block; }
+.prods-admin .pc .in { width: 100%; text-align: left; display: block; }
 .prods-admin .pc .in > * { display: block; position: relative; z-index: 2; }
 .prods-admin .pc .in > .sh2 { position: absolute; z-index: 1; }
 .prods-admin .pc.sin-recorte .in > .sh2 { position: relative; }
@@ -352,3 +352,20 @@
 }
 .prods-admin .pc .sh2, .prods-admin .pc .shoe { display: block; }
 .prods-admin.grid { margin-top: 28px; }
+
+/* Editor de producto: foto grande arriba, como la ficha del sitio */
+.prod-edit .foto-box { flex-direction: column; align-items: stretch; gap: 12px; }
+.prod-edit .foto-prev { width: 100%; height: auto; aspect-ratio: 4 / 3; max-height: 300px; border-radius: 18px; }
+.prod-edit .foto-prev > img { object-fit: cover; }
+.prod-edit .foto-prev.pstage { background: radial-gradient(60% 60% at 50% 45%, #5a4613 0%, #241c0b 55%, #100e09 100%); }
+.prod-edit .foto-prev.pstage .shoe { width: min(64%, 260px); animation: float 4s ease-in-out infinite, swap .6s cubic-bezier(.2,1.2,.3,1); filter: drop-shadow(0 26px 18px #000b); }
+.prod-edit .foto-prev.pstage .shoe img { width: 100%; height: auto; display: block; }
+.prod-edit .foto-actions { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.prod-edit .foto-actions small { flex-basis: 100%; }
+@media (max-width: 520px) { .prod-edit .foto-prev { width: 100%; height: auto; } }
+.prods-admin .pc .row { align-items: center; gap: 8px; }
+.prods-admin .pc .row b { flex: 1; }
+.prods-admin .pc .editar { flex: none; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 50%; background: #1d1a12; border: 1px solid var(--line); color: var(--gold-l); cursor: pointer; transition: background .2s, transform .15s; }
+.prods-admin .pc .editar:hover { background: #2a2517; }
+.prods-admin .pc .editar:active { transform: scale(.92); }
+@media (max-width: 560px) { .prods-admin .pc .editar { width: 36px; height: 36px; } .prods-admin .pc .row b { flex-basis: 100%; } .prods-admin .pc .row .stock { margin-right: auto; } }
