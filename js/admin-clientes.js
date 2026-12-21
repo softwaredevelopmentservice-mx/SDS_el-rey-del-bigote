@@ -209,13 +209,15 @@
       b.querySelectorAll("select, textarea").forEach((s) => { s.disabled = !on; });
     });
   }
-  ["#aRecOn", "#aRutOn", "#aCumOn", "#aCanOn"].forEach((s) => $(s).addEventListener("change", bloquear));
+  ["#aRecOn", "#aAntOn", "#aRutOn", "#aCumOn", "#aCanOn"].forEach((s) => $(s).addEventListener("change", bloquear));
   async function pintarAuto() {
     if (A.DEMO) { $("#autoPanel").hidden = true; $("#difusionPanel").hidden = true; return; }
     const r = await A.api("avisosConfig").catch(() => ({ ok: false }));
     if (!r.ok) { aMsg(A.errText(r.error)); return; }
     const { recordatorio: rc, rutina: rt } = r.avisos;
     $("#aRecOn").checked = rc.activo; $("#aRecDias").value = rc.dias; $("#aRecHora").value = rc.hora;
+    const an = r.avisos.antes || { activo: true, minutos: 60 };
+    $("#aAntOn").checked = an.activo; $("#aAntMin").value = an.minutos;
     $("#aRutOn").checked = rt.activo; $("#aRutDias").value = rt.dias; $("#aRutHora").value = rt.hora;
     $("#aRutVeces").value = rt.veces; $("#aRutSem").value = rt.semanas;
     const cu = r.avisos.cumple, ca = r.avisos.cancelacion;
@@ -229,6 +231,7 @@
     const b = e.currentTarget; b.disabled = true; aMsg("Guardando…");
     const avisos = {
       recordatorio: { activo: $("#aRecOn").checked, dias: +$("#aRecDias").value, hora: +$("#aRecHora").value },
+      antes: { activo: $("#aAntOn").checked, minutos: +$("#aAntMin").value },
       rutina: { activo: $("#aRutOn").checked, dias: +$("#aRutDias").value, hora: +$("#aRutHora").value, veces: +$("#aRutVeces").value, semanas: +$("#aRutSem").value },
       cumple: { activo: $("#aCumOn").checked, hora: +$("#aCumHora").value, mensaje: $("#aCumMsg").value.trim() },
       cancelacion: { activo: $("#aCanOn").checked, horas: +$("#aCanHoras").value },
