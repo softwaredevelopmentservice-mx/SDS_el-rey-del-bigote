@@ -135,7 +135,7 @@
   /* ---------- con sesión ---------- */
   // TEMPORAL: botones para mandarse un ejemplo de cada aviso y revisar adónde lleva. Poner en false para quitarlos.
   const EJEMPLOS_ON = true;
-  let datos = { citas: [], avisos: 0, push: true, sinLeer: 0, cancelacion: { activo: false, horas: 0 }, mensajes: [] };
+  let datos = { citas: [], anteriores: [], avisos: 0, push: true, sinLeer: 0, cancelacion: { activo: false, horas: 0 }, mensajes: [] };
 
   function pintarAvisos() {
     const box = $("#avisosBox");
@@ -167,11 +167,41 @@
     box.innerHTML = html + `<p class="avisos-msg" role="status" aria-live="polite"></p>`;
   }
 
+  /* ¿Ya empezó? Con la hora del celular; así una cita de hoy a las 10:00 deja de estar en "próximas"
+     aunque la app se haya quedado abierta desde antes. */
+  const yaPaso = (c) => new Date(`${c.fecha}T${c.hora}:00`).getTime() <= Date.now();
+  let verTodas = false;
+  function pintarAnteriores() {
+    // las que ya pasaron estando la app abierta se suman arriba de las que mandó el servidor
+    const recien = datos.citas.filter(yaPaso).map((c) => Object.assign({}, c, { estado: c.estado || "Confirmada" }));
+    const ids = new Set(recien.map((c) => c.id));
+    const todas = recien.concat(datos.anteriores.filter((c) => !ids.has(c.id)));
+    $("#anterioresBox").hidden = !todas.length;
+    const lista = verTodas ? todas : todas.slice(0, 4);
+    const ESTADO = { Confirmada: ["Atendida", "ok"], Atendida: ["Atendida", "ok"], "No vino": ["No asististe", "no"], Cancelada: ["Cancelada", "x"] };
+    $("#misAnteriores").innerHTML = lista.map((c) => {
+      const [txt, cls] = ESTADO[c.estado] || [c.estado, ""];
+      return `<li><span class="mca-fecha">${esc(fechaCorta(c.fecha))}<small>${fmt12(c.hora)}</small></span>
+        <span class="mca-serv">${esc(c.servicio)}${c.barbero ? `<small>con ${esc(barbero(c.barbero))}</small>` : ""}</span>
+        <span class="mca-estado ${cls}">${esc(txt)}</span></li>`;
+    }).join("");
+    $("#anterioresMas").hidden = verTodas || todas.length <= 4;
+  }
+  $("#anterioresMas").addEventListener("click", () => { verTodas = true; pintarAnteriores(); });
+  // con la app abierta, cada minuto: la cita que ya empezó pasa de "próximas" a "anteriores"
+  setInterval(() => { if (!document.hidden && datos.citas.some(yaPaso)) pintarCitas(); }, 60 * 1000);
+  const fechaCorta = (iso) => {
+    const d = new Date(iso + "T12:00:00");
+    return d.toLocaleDateString("es-MX", { day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "2-digit" }).replace(".", "");
+  };
+
   function pintarCitas() {
     const ul = $("#misCitas");
+    const proximas = datos.citas.filter((c) => !yaPaso(c));
+    pintarAnteriores();
     const puede = datos.cancelacion && datos.cancelacion.activo;
-    ul.innerHTML = datos.citas.length
-      ? datos.citas.map((c) => {
+    ul.innerHTML = proximas.length
+      ? proximas.map((c) => {
         let extra = "";
         if (c.solicitud === "pendiente") extra = `<p class="mc-estado espera">Pediste cancelarla. Esperando respuesta de la barbería.</p>`;
         else {
@@ -335,7 +365,7 @@
     try {
       const r = await api("yo");
       sesion.cliente = r.cliente; guardar(sesion);
-      datos = Object.assign(datos, { citas: r.citas || [], avisos: r.avisos || 0, push: r.push, sinLeer: r.sinLeer || 0, cancelacion: r.cancelacion || datos.cancelacion });
+      datos = Object.assign(datos, { citas: r.citas || [], anteriores: r.anteriores || [], avisos: r.avisos || 0, push: r.push, sinLeer: r.sinLeer || 0, cancelacion: r.cancelacion || datos.cancelacion });
       const b = await api("bandeja").catch(() => null);
       if (b) datos.mensajes = b.mensajes;
       // Si ya dio permiso y este navegador está suscrito, se vuelve a mandar (por si cambió el endpoint).

@@ -938,3 +938,18 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 .cancel-hoja .err { color: #f06a6f; font-size: .85rem; margin: 0 0 10px !important; }
 .cancel-hoja .err:empty { display: none; }
 .cancel-hoja .btn-lg { width: 100%; }
+
+/* Cuenta: tabla de citas anteriores */
+.mc-anteriores { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.mc-anteriores li { display: grid; grid-template-columns: 76px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--line); }
+.mc-anteriores li:first-child { border-top: 0; }
+.mc-anteriores li:nth-child(even) { background: rgba(255,255,255,.02); }
+.mca-fecha { display: flex; flex-direction: column; font-weight: 700; font-size: .9rem; line-height: 1.2; }
+.mca-fecha small, .mca-serv small { color: var(--mute); font-weight: 500; font-size: .78rem; }
+.mca-serv { display: flex; flex-direction: column; min-width: 0; font-size: .9rem; line-height: 1.25; }
+.mca-estado { font-size: .72rem; font-weight: 700; padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,.06); color: var(--mute); white-space: nowrap; }
+.mca-estado.ok { background: rgba(217,178,74,.14); color: var(--gold-l); }
+.mca-estado.no { background: rgba(255,170,80,.12); color: #ffb169; }
+.mca-estado.x { background: rgba(240,106,111,.12); color: #f08a8e; }
+.mc-mas { display: block; margin: 8px auto 0; padding: 8px 14px; border: 0; background: none; color: var(--gold-l); font: inherit; font-weight: 700; cursor: pointer; }
+#anterioresBox { margin-top: 22px; }
