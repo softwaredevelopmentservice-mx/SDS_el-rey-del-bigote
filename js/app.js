@@ -494,20 +494,26 @@
     if (!e.target.closest("[data-unete]")) return;
     let d = {};
     try { d = JSON.parse($("#doneUnete").dataset.datos || "{}"); } catch (err) { /* */ }
-    closeDone();
+    closeDone(false);
     if (window.CUENTA) window.CUENTA.prellenar(d);
     location.hash = "#cuenta";
   });
-  function closeDone() {
+  /** Cita lista: se limpia todo el formulario (servicio, estilo, barba, día y hora) y se vuelve al inicio,
+      para que quede claro que ya se apartó. irInicio=false cuando sigue a otra pantalla (crear cuenta). */
+  function closeDone(irInicio = true) {
     if ($("#done").hidden) return;
     $("#done").hidden = true;
     document.body.style.overflow = "";
-    state.time = null; state.date = null; state.beard = false;
+    state.time = null; state.date = null; state.beard = false; state.who = null; state.style = null;
     $("#flow").reset();
     $$(".day").forEach((x) => x.setAttribute("aria-checked", "false"));
+    renderWho();
+    $("#styleBlock").hidden = true;
     goStep(1, false);
     updateTicket();
-    if (lastFocus) lastFocus.focus({ preventScroll: true });
+    if (!irInicio) return;
+    if (document.documentElement.dataset.vista) location.hash = "#inicio"; // modo app: pantalla de inicio
+    window.scrollTo(0, 0);
   }
 
   /* ---------- portada, horario y mapa ---------- */
