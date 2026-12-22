@@ -251,7 +251,7 @@
     btn.classList.remove("spin"); void btn.offsetWidth; btn.classList.add("spin");
     if (!quiet && !state.citas.length) $("#citas").innerHTML = `<li>${loading("Cargando tus citas…")}</li>`;
     try {
-      const desde = iso(addDays(today(), -1));
+      const desde = iso(addDays(today(), -7)); // una semana atrás: para ver las canceladas recientes
       const hasta = iso(addDays(today(), VER_DIAS + 14));
       const r = await api("citas", { desde, hasta });
       if (!r.ok) {
@@ -280,9 +280,11 @@
     for (let i = 0; i < VER_DIAS; i++) {
       const d = addDays(t, i), k = iso(d);
       const n = state.citas.filter((c) => c.fecha === k && activa(c)).length;
+      const nc = state.showCancel ? state.citas.filter((c) => c.fecha === k && !activa(c)).length : 0;
       const abierto = !!C.horario[d.getDay()];
       html += `<button type="button" class="day" role="radio" aria-checked="${k === state.dia}" data-day="${k}" aria-label="${dayLong(k)}, ${n} citas${abierto ? "" : ", cerrado"}">
         ${n ? `<span class="day-count" aria-hidden="true">${n}</span>` : ""}
+        ${nc ? `<span class="day-count day-count-x" aria-hidden="true" title="${nc} canceladas">${nc}</span>` : ""}
         <span class="day-w">${i === 0 ? "Hoy" : i === 1 ? "Mañana" : DIAS_CORTO[d.getDay()]}</span><span class="day-n">${d.getDate()}</span><span class="day-m">${d.toLocaleDateString("es-MX", { month: "short" }).replace(".", "")}</span>
       </button>`;
     }
@@ -314,6 +316,20 @@
     $("#listTitle").textContent = isToday ? "Citas de hoy" : `Citas del ${dayLong(state.dia)}`;
 
     const list = $("#citas");
+    if (!visibles.length && state.showCancel) {
+      // ninguna cancelada este día: se listan las de los otros días (la semana pasada y las próximas)
+      const otras = state.citas.filter((c) => !activa(c)).sort((x, y) => (y.fecha + y.hora).localeCompare(x.fecha + x.hora));
+      list.innerHTML = `<li class="empty"><b>Sin canceladas este día</b>${otras.length ? "Estas son las canceladas de otros días:" : "No hay citas canceladas de la semana pasada ni de las próximas."}</li>` +
+        otras.map((c) => `<li class="canc-otra"><button type="button" data-ir-dia="${c.fecha}" ${fromIso(c.fecha) < addDays(today(), 0) ? "data-pasada" : ""}>
+          <span class="co-fecha">${esc(dayLong(c.fecha))} · ${fmt12(c.hora)}</span>
+          <span class="co-quien">${esc(c.nombre)} · ${esc(c.servicio)}</span></button></li>`).join("");
+      $$("[data-ir-dia]", list).forEach((b) => b.addEventListener("click", () => {
+        if (b.hasAttribute("data-pasada")) { toast("Esa cita fue antes de hoy; el panel muestra desde hoy en adelante."); return; }
+        state.dia = b.dataset.irDia; render();
+        window.scrollTo({ top: $("#citas").getBoundingClientRect().top + scrollY - 160, behavior: "smooth" });
+      }));
+      return;
+    }
     if (!visibles.length) {
       const cerrado = !C.horario[fromIso(state.dia).getDay()];
       list.innerHTML = `<li class="empty"><b>${cerrado ? "Día de descanso" : "Sin citas"}</b>${cerrado ? "Este día la barbería está cerrada." : "Cuando alguien reserve en el sitio, aparece aquí solo."}</li>`;

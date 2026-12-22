@@ -512,3 +512,12 @@
 .sesion-cerrada .sheet-who { margin: 0 auto 18px; max-width: 34ch; }
 .sesion-cerrada .btn-lg { width: 100%; }
 .sc-candado { width: 64px; height: 64px; margin: 4px auto 0; border-radius: 18px; display: grid; place-items: center; background: rgba(217,178,74,.14); color: var(--gold-l); }
+
+/* Canceladas: cuántas por día (en rojo, a la izquierda) y lista de otros días */
+.day-count-x { right: auto; left: -2px; background: #c0392b; color: #fff; }
+.canc-otra { list-style: none; }
+.canc-otra button { width: 100%; display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(240,106,111,.35); background: var(--ink-3); color: inherit; font: inherit; cursor: pointer; }
+.canc-otra button[data-pasada] { opacity: .7; cursor: default; }
+.canc-otra .co-fecha { font-weight: 700; }
+.canc-otra .co-fecha::first-letter { text-transform: uppercase; }
+.canc-otra .co-quien { color: var(--mute); font-size: .875rem; }
