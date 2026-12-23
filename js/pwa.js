@@ -70,4 +70,30 @@
   jalarParaActualizar();
 
   window.PWA = { instalada, instalar: SI.instalar, esSafari: SI.esSafari };
+
+  /* Conteo anónimo de la app de clientes (lo ve Lando en el panel): un aviso por día y por celular,
+     diciendo si la abrieron instalada o en el navegador. El id es al azar y no se liga a la cuenta. */
+  (function contarUso() {
+    const C = window.BARBERIA || {};
+    if (!C.apiUrl || /\/admin(\.html)?\/?$/.test(location.pathname)) return; // el panel no cuenta
+    let id = "";
+    try { id = localStorage.getItem("rdb-dispositivo") || ""; } catch (e) { return; }
+    if (!/^[a-z0-9]{12,40}$/.test(id)) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => (b % 36).toString(36)).join("") + Date.now().toString(36);
+      try { localStorage.setItem("rdb-dispositivo", id); } catch (e) { return; }
+    }
+    const ua = navigator.userAgent;
+    const plataforma = SI.esIOS || /iphone|ipad|ipod/i.test(ua) ? "ios" : /android/i.test(ua) ? "android" : "otro";
+    const enviar = () => {
+      const modo = instalada() ? "app" : "web";
+      const hoy = new Date().toLocaleDateString("en-CA");
+      const clave = "rdb-uso-" + modo;
+      try { if (localStorage.getItem(clave) === hoy) return; } catch (e) { return; }
+      fetch(C.apiUrl, { method: "POST", keepalive: true, body: JSON.stringify({ action: "uso", dispositivo: id, modo, plataforma }) })
+        .then((r) => r.json()).then((r) => { if (r && r.ok) try { localStorage.setItem(clave, hoy); } catch (e) { /* */ } })
+        .catch(() => {});
+    };
+    enviar();
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") enviar(); });
+  })();
 })();

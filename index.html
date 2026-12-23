@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261222a">
-  <link rel="stylesheet" href="css/sds-instalar.css?v=20261222a">
+  <link rel="stylesheet" href="css/styles.css?v=20261223a">
+  <link rel="stylesheet" href="css/sds-instalar.css?v=20261223a">
 </head>
 <body>
   <!-- Pantalla de carga (mismo diseño que SOLE, con el logo del Rey). Una vez por sesión. Ver js/splash.js -->
@@ -359,6 +359,7 @@
             </fieldset>
             <label class="field"><span>NIP de 4 números <em>· para entrar desde otro celular</em></span><input name="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" pattern="[0-9]{4}" required placeholder="••••"></label>
             <p class="err" data-err role="alert"></p>
+            <p class="cuenta-nota">Al crear tu cuenta aceptas el <button type="button" class="link-inline" data-privacidad>aviso de privacidad</button>.</p>
             <button class="btn btn-red btn-lg" type="submit">Crear mi cuenta</button>
             <p class="cuenta-nota">Tu cuenta se queda abierta en este celular por 6 meses. Para cerrarla antes, toca Salir.</p>
           </form>
@@ -419,9 +420,32 @@
     <div class="wrap foot-in">
       <p class="foot-brand"><img src="assets/logo.svg" alt="" width="36" height="29">El Rey del Bigote</p>
       <p>&copy; <span id="year"></span> El Rey del Bigote. Ciudad Hidalgo, Michoacán.</p>
+      <p><button type="button" class="foot-link" data-privacidad>Aviso de privacidad</button></p>
       <p class="credit">Sitio hecho por <strong>{SDS}</strong> Software Development Service</p>
     </div>
   </footer>
+
+  <!-- Aviso de privacidad (lo abre cualquier botón con data-privacidad). Ver js/privacidad.js.
+       Es un texto base: Lando debe revisarlo (de preferencia con un abogado) y completar sus datos. -->
+  <div class="guia privacidad" id="privacidad" hidden>
+    <div class="guia-card" role="dialog" aria-modal="true" aria-labelledby="privT" tabindex="-1">
+      <h2 id="privT">Aviso de privacidad</h2>
+      <div class="priv-texto">
+        <p><b data-negocio>El Rey del Bigote</b>, con domicilio en <span data-direccion></span>, es responsable de tus datos personales y de protegerlos.</p>
+        <h3>Qué datos usamos</h3>
+        <p>Nombre y apellidos, número de WhatsApp, fecha de nacimiento, tus citas y pedidos, y, si los activas, el permiso para mandarte avisos a este celular. Para mejorar la app contamos cuántos celulares la abren, con un número al azar que no dice quién eres.</p>
+        <h3>Para qué</h3>
+        <p>Para apartar y administrar tus citas y pedidos, mandarte recordatorios, avisarte si cambia o se cancela tu cita y saludarte en tu cumpleaños. Si nos lo permites, también para avisarte de promociones y horarios libres; esto último lo puedes apagar cuando quieras.</p>
+        <h3>Con quién se comparten</h3>
+        <p>Con nadie para fines comerciales. Se guardan en los servidores que usamos para que el sitio funcione (Cloudflare) y los usa solo la barbería.</p>
+        <h3>Tus derechos</h3>
+        <p>Puedes pedir ver, corregir o borrar tus datos, u oponerte a su uso (derechos ARCO), escribiéndonos por <a data-whats href="#" target="_blank" rel="noopener">WhatsApp</a>. Te respondemos en un máximo de 20 días hábiles.</p>
+        <h3>Cambios</h3>
+        <p>Si este aviso cambia, lo publicamos aquí mismo. Última actualización: diciembre de 2026.</p>
+      </div>
+      <button type="button" class="btn btn-red btn-lg" data-cerrar-priv>Entendido</button>
+    </div>
+  </div>
 
   <!-- Entrar / mi cuenta, arriba a la derecha en el celular (js/cuenta.js le pone las iniciales) -->
   <a class="btn-cuenta" id="btnCuenta" href="#cuenta" aria-label="Iniciar sesión o crear cuenta">
@@ -438,18 +462,19 @@
     <a href="#cuenta" data-tab="cuenta"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Cuenta</span><b class="tab-badge tab-dot" id="tabCuenta" hidden></b></a>
   </nav>
 
-  <script src="js/config.js?v=20261222a"></script>
-  <script src="js/negocio.js?v=20261222a"></script>
-  <script src="js/promo-iconos.js?v=20261222a"></script>
-  <script src="js/tienda.js?v=20261222a"></script>
-  <script src="js/app.js?v=20261222a"></script>
-  <script src="js/tienda-ui.js?v=20261222a"></script>
+  <script src="js/config.js?v=20261223a"></script>
+  <script src="js/negocio.js?v=20261223a"></script>
+  <script src="js/promo-iconos.js?v=20261223a"></script>
+  <script src="js/tienda.js?v=20261223a"></script>
+  <script src="js/app.js?v=20261223a"></script>
+  <script src="js/tienda-ui.js?v=20261223a"></script>
   <script>window.SDS_INSTALAR = { nombre: "Rey del Bigote", icono: "assets/app-192.png", logo: "assets/logo.svg", articulo: "la app", texto: "Reserva más rápido y recibe tus recordatorios de cita.", clave: "rdb-clientes" };</script>
-  <script src="js/sds-instalar.js?v=20261222a"></script>
-  <script src="js/pwa.js?v=20261222a"></script>
-  <script src="js/avisos.js?v=20261222a"></script>
-  <script src="js/cuenta.js?v=20261222a"></script>
-  <script src="js/pantallas.js?v=20261222a"></script>
-  <script src="js/splash.js?v=20261222a"></script>
+  <script src="js/sds-instalar.js?v=20261223a"></script>
+  <script src="js/pwa.js?v=20261223a"></script>
+  <script src="js/privacidad.js?v=20261223a"></script>
+  <script src="js/avisos.js?v=20261223a"></script>
+  <script src="js/cuenta.js?v=20261223a"></script>
+  <script src="js/pantallas.js?v=20261223a"></script>
+  <script src="js/splash.js?v=20261223a"></script>
 </body>
 </html>

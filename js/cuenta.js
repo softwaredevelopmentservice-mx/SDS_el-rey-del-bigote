@@ -134,7 +134,7 @@
 
   /* ---------- con sesión ---------- */
   // TEMPORAL: botones para mandarse un ejemplo de cada aviso y revisar adónde lleva. Poner en false para quitarlos.
-  const EJEMPLOS_ON = true;
+  const EJEMPLOS_ON = false; // botones de pruebas de avisos (se usaron antes del lanzamiento)
   let datos = { citas: [], anteriores: [], avisos: 0, push: true, sinLeer: 0, cancelacion: { activo: false, horas: 0 }, mensajes: [] };
 
   function pintarAvisos() {

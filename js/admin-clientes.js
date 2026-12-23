@@ -23,10 +23,7 @@
     } else if (est === "no-soportado") {
       box.innerHTML = `<p class="set-note">Este navegador no recibe avisos.</p>`;
     } else if (est === "listo" && yaActivo()) {
-      box.innerHTML = `<span class="pill-on">Activos</span><button type="button" class="btn btn-line btn-sm" data-probar>Probar notificación</button>
-        <div class="ejemplos"><small>Pruebas (temporal): toca uno, cierra el panel y abre el aviso para ver adónde lleva.</small>
-          ${[["cita", "Nueva cita"], ["pedido", "Nuevo pedido"], ["solicitud", "Solicitud de cancelación"]]
-            .map(([t, n]) => `<button type="button" class="btn btn-line btn-sm" data-ejemplo="${t}">${n}</button>`).join("")}</div>`;
+      box.innerHTML = `<span class="pill-on">Activos</span><button type="button" class="btn btn-line btn-sm" data-probar>Probar notificación</button>`;
     } else {
       box.innerHTML = `<button type="button" class="btn btn-red btn-sm" data-activar>Activar avisos</button>`;
     }

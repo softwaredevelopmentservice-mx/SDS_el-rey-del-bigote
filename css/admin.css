@@ -521,3 +521,33 @@
 .canc-otra .co-fecha { font-weight: 700; }
 .canc-otra .co-fecha::first-letter { text-transform: uppercase; }
 .canc-otra .co-quien { color: var(--mute); font-size: .875rem; }
+
+/* Tu app: números y gráfica */
+.uso-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.uso-rango { grid-template-columns: repeat(3, auto); }
+.uso-rango span { padding: 6px 12px; font-size: .8rem; }
+.uso-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 14px; }
+.uso-kpis > div { display: flex; flex-direction: column; padding: 12px; border-radius: 14px; background: var(--ink-3); border: 1px solid var(--line); min-width: 0; }
+.uso-kpis b { font-family: var(--f-display); font-weight: 900; font-size: 2rem; line-height: 1; color: var(--gold-l); }
+.uso-kpis span { font-size: .82rem; font-weight: 600; margin-top: 4px; line-height: 1.2; }
+.uso-kpis small { color: var(--mute); font-size: .72rem; margin-top: 4px; line-height: 1.25; }
+.uso-svg { width: 100%; height: auto; display: block; }
+.uso-reja { stroke: var(--line); stroke-width: 1; }
+.uso-eje { fill: var(--mute); font-size: 10px; font-family: inherit; }
+.uso-svg { max-height: 260px; }
+.uso-app { fill: var(--gold); }
+.uso-web { fill: #4a4f5c; }
+.uso-nueva { fill: #fff; stroke: var(--gold); stroke-width: 2; }
+.uso-hit { fill: transparent; }
+.uso-dia { cursor: pointer; outline: none; }
+.uso-dia.on .uso-hit, .uso-dia:hover .uso-hit { fill: rgba(255,255,255,.05); }
+.uso-ley { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: .78rem; color: var(--mute); }
+.uso-ley i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.uso-ley .l-app { background: var(--gold); } .uso-ley .l-web { background: #4a4f5c; }
+.uso-ley .l-nueva { background: #fff; border: 2px solid var(--gold); border-radius: 50%; width: 8px; height: 8px; }
+.uso-detalle { margin: 10px 0 0; font-size: .875rem; color: var(--mute); }
+.uso-detalle b { color: var(--white); }
+.uso-plat { margin-top: 14px; display: grid; gap: 6px; font-size: .8rem; color: var(--mute); }
+.uso-barra { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--ink-3); }
+.uso-barra .p-ios { background: #d9d9de; } .uso-barra .p-android { background: var(--gold); } .uso-barra .p-otro { background: #4a4f5c; }
+@media (max-width: 420px) { .uso-kpis b { font-size: 1.6rem; } .uso-kpis > div { padding: 10px; } }
