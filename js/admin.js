@@ -192,7 +192,11 @@
     load();
     cargarConfig().then((cambio) => { if (cambio && !$("#board").hidden) render(); });
     if (window.ADMIN_TIENDA) window.ADMIN_TIENDA.alEntrar();
-    if (location.hash && location.hash !== "#citas") setTimeout(rutaPanel, 0);
+    // al recargar en #tienda o #clientes: esperar a que carguen todos los scripts del panel
+    if (location.hash && location.hash !== "#citas") {
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rutaPanel, { once: true });
+      else setTimeout(rutaPanel, 0);
+    }
   }
 
   /** Con una sesión guardada se entra directo al panel (sin pasar por el PIN); se revisa por detrás que

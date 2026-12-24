@@ -562,3 +562,6 @@
 .v-top span { flex: none; color: var(--mute); font-size: .8rem; }
 .v-barra { height: 8px; margin-top: 6px; border-radius: 999px; background: var(--ink-3); overflow: hidden; }
 .v-barra i { display: block; height: 100%; border-radius: inherit; background: var(--gold); }
+/* App instalada en iPhone: la barra de arriba ya ocupa el espacio de la hora desde el inicio,
+   así no baja al deslizar y no tapa el título de la vista. */
+.admin .nav { top: 0; padding-top: env(safe-area-inset-top, 0px); }
