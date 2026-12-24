@@ -217,14 +217,14 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .barber-role { margin: 6px 0 10px; color: var(--gold); font-weight: 700; font-size: 1rem; }
 .barber-quote { margin: 0 0 12px; font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: clamp(1.3rem, 3vw, 1.8rem); line-height: 1; color: var(--white); }
 .barber-bio { margin: 0 0 20px; color: var(--mute); max-width: 52ch; }
-.barber-tags { list-style: none; margin: 0 0 24px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.barber-tags li { padding: 6px 14px; border-radius: 999px; border: 1.5px solid rgba(244,242,238,.25); font-weight: 600; font-size: .9375rem; transition: border-color .2s, background-color .2s; }
-.barber-tags li:nth-child(odd):hover { border-color: var(--gold); background: rgba(217,178,74,.14); }
-.barber-tags li:nth-child(even):hover { border-color: var(--gold-l); background: rgba(217,178,74,.16); }
-.barber-facts { margin: 0 0 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-.barber-facts div { padding: 14px 16px; border-radius: var(--r); background: var(--ink-3); border: 1px solid var(--line); }
-.barber-facts dt { color: var(--mute); font-size: .8125rem; font-weight: 600; }
-.barber-facts dd { margin: 4px 0 0; font-weight: 700; line-height: 1.3; }
+/* Etiquetas: solo texto, sin borde ni hover, para que no parezcan botones. */
+.barber-tags { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.barber-tags li { padding: 3px 10px; border-radius: 6px; background: rgba(244,242,238,.07); color: var(--mute); font-weight: 600; font-size: .8125rem; cursor: default; }
+/* Datos: una lista compacta en renglones, letra chica. */
+.barber-facts { margin: 0 0 22px; display: grid; border-top: 1px solid var(--line); }
+.barber-facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.barber-facts dt { flex: none; color: var(--mute); font-size: .8125rem; font-weight: 600; }
+.barber-facts dd { margin: 0; font-weight: 600; font-size: .875rem; line-height: 1.35; text-align: right; }
 .barber-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* ---------- Reserva ---------- */
