@@ -45,7 +45,32 @@ window.NEGOCIO = (function () {
         porcentaje: p.porcentaje || 0, detalle: p.detalle || "", activa: p.activa !== false, icono: p.icono || "",
       })),
       horario: horario,
+      perfil: perfilActual(),
     };
+  }
+
+  /* ---------- datos del negocio (WhatsApp, dirección, redes, barberos) ---------- */
+  function perfilActual() {
+    return {
+      whatsapp: C.whatsapp || "", correo: C.correo || "", direccion: C.direccion || "", mapa: C.mapaQuery || "",
+      redes: Object.assign({}, C.redes || {}), quienes: C.quienes || "",
+      barberos: (C.barberos || []).map((b) => ({ id: b.id, nombre: b.nombre, rol: b.rol || "", foto: b.foto || "", bio: b.bio || "",
+        dias: (b.dias || []).slice(), instagram: b.instagram || "" })),
+    };
+  }
+  function aplicarPerfil(p) {
+    if (!p || typeof p !== "object") return;
+    if (/^\d{12,13}$/.test(String(p.whatsapp || ""))) C.whatsapp = p.whatsapp;
+    C.correo = p.correo || "";
+    if (p.direccion) { C.direccion = p.direccion; C.mapaQuery = p.mapa || p.direccion; }
+    C.redes = p.redes && typeof p.redes === "object" ? p.redes : {};
+    C.quienes = p.quienes || "";
+    if (Array.isArray(p.barberos) && p.barberos.length) {
+      C.barberos = p.barberos.filter((b) => b && b.id && b.nombre).map((b) => ({
+        id: b.id, nombre: b.nombre, rol: b.rol || "", foto: b.foto || "", bio: b.bio || "", instagram: b.instagram || "",
+        dias: Array.isArray(b.dias) && b.dias.length ? b.dias.map(Number) : [0, 1, 2, 3, 4, 5, 6],
+      }));
+    }
   }
 
   /* ---------- encimar lo que vino de la API ---------- */
@@ -115,6 +140,8 @@ window.NEGOCIO = (function () {
       if (Object.keys(h).length) C.horario = h;
     }
 
+    aplicarPerfil(cfg.perfil);
+
     return antes !== JSON.stringify(instantanea());
   }
 
@@ -169,5 +196,5 @@ window.NEGOCIO = (function () {
     }
   }
 
-  return { aplicar, aplicarCache, traer, guardarEnCache, instantanea, promo, textoPromo, precioConPromo, diaDe };
+  return { aplicar, aplicarCache, traer, guardarEnCache, instantanea, perfilActual, promo, textoPromo, precioConPromo, diaDe };
 })();

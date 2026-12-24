@@ -204,15 +204,12 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .barber { display: grid; grid-template-columns: 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
 @media (min-width: 820px) { .barber { grid-template-columns: minmax(260px, 400px) minmax(0, 1fr); } }
 .portrait-box { position: relative; width: min(400px, 100%); max-width: 100%; margin: 0 auto 18px; }
-.portrait { position: relative; aspect-ratio: 1 / 1; padding: 10px; border-radius: 50%; overflow: hidden; }
-.portrait::before { content: ""; position: absolute; inset: -50%; background: var(--stripes); animation: frame 18s linear infinite; }
-@keyframes frame { to { transform: rotate(360deg); } }
-.portrait-in { position: relative; height: 100%; border-radius: 50%; overflow: hidden; background: var(--ink); }
+/* Foto limpia: esquinas suaves, una línea fina y nada de franjas. */
+.portrait { position: relative; aspect-ratio: 4 / 5; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); background: var(--ink-3); }
+.portrait-in { position: relative; height: 100%; overflow: hidden; }
 .portrait-in img { width: 100%; height: 100%; object-fit: cover; }
-.portrait-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 14%; background: radial-gradient(120% 80% at 50% 0%, #232834, var(--ink) 70%); }
-.portrait-empty img { width: 40%; height: auto; margin-bottom: 12px; opacity: .95; }
-.portrait-empty b { display: block; font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: 2rem; line-height: 1; }
-.portrait-empty small { display: block; margin-top: 8px; color: var(--mute); font-size: .875rem; }
+.portrait-empty { height: 100%; display: grid; place-items: center; background: var(--ink-3); }
+.portrait-empty b { font-family: var(--f-display); font-weight: 900; font-size: clamp(4rem, 14vw, 6.5rem); line-height: 1; color: rgba(244,242,238,.35); letter-spacing: .02em; }
 /* la píldora vive fuera del círculo para que nunca la recorte ni parta el texto */
 .portrait-tag { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); padding: 7px 14px; border-radius: 999px; background: var(--ink); border: 1.5px solid var(--line); color: var(--white); font-weight: 700; font-size: .8125rem; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 .portrait-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #45c27a; }
@@ -283,10 +280,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 .barber-pick { display: flex; flex-wrap: wrap; gap: 10px; }
 .barber-chip { display: flex; align-items: center; gap: 12px; text-align: left; padding: 8px 18px 8px 8px; border-radius: 999px; background: var(--ink-3); border: 1.5px solid var(--line); cursor: pointer; }
-.avatar { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; display: grid; place-items: center; background: var(--stripes); }
+.avatar { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; display: grid; place-items: center; background: var(--ink-3); border: 1px solid var(--line); }
 /* el retrato es de cuerpo: se acerca a la cara para la miniatura */
-.avatar img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.5); transform-origin: 50% 37%; }
-.avatar b { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); font-family: var(--f-display); font-weight: 900; font-size: 1.3rem; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar b { font-family: var(--f-display); font-weight: 900; font-size: 1.1rem; color: var(--mute); }
 .barber-chip strong { display: block; line-height: 1.2; }
 .barber-chip small { color: var(--mute); font-size: .8125rem; }
 .barber-chip[aria-checked="true"] { border-color: var(--gold); background: rgba(217,178,74,.16); }
@@ -965,3 +962,7 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 .priv-texto h3 { margin: 16px 0 6px; font-size: .95rem; font-family: inherit; text-transform: none; letter-spacing: 0; color: var(--white); }
 .priv-texto a { color: var(--gold-l); }
 .privacidad .btn-lg { width: 100%; }
+
+/* Quiénes somos y redes */
+.quienes { max-width: 60ch; margin: 14px 0 0; }
+.visit-redes { margin-top: 10px; }

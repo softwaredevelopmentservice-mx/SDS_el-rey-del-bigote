@@ -116,6 +116,7 @@
       case "guardarProducto": return T.demo.guardarProducto(p.producto);
       case "borrarProducto": return T.demo.borrarProducto(p.id);
       case "subirFoto": return { ok: true, foto: "data:" + p.tipo + ";base64," + p.datos };
+      case "guardarPerfil": return { ok: true, perfil: p.perfil };
       case "pedidos": return { ok: true, pedidos: T.demo.pedidos() };
       case "estadoPedido": return T.demo.estadoPedido(p.id, p.estado);
       default: return { ok: false, error: "datos" };

@@ -145,7 +145,8 @@
   const barberById = (id) => C.barberos.find((b) => b.id === id);
   const worksOn = (b, d) => b.dias.includes(d.getDay()) && !!C.horario[d.getDay()];
   const loading = (txt) => `<div class="loader" role="status"><span class="loader-pole" aria-hidden="true"><img src="assets/logo.svg" alt=""></span><span>${txt}</span></div>`;
-  const avatar = (b) => `<span class="avatar">${b.foto ? `<img src="${esc(b.foto)}" alt="">` : `<b>${esc(b.nombre[0])}</b>`}</span>`;
+  const iniciales = (n) => String(n || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0] || "").join("").toUpperCase();
+  const avatar = (b) => `<span class="avatar">${b.foto ? `<img src="${esc(b.foto)}" alt="">` : `<b>${esc(iniciales(b.nombre))}</b>`}</span>`;
 
   function daysText(dias) {
     if (dias.length === 7) return "Todos los días";
@@ -155,7 +156,9 @@
   function renderCrew() {
     const list = $("#crew");
     const now = new Date();
-    const logo = document.querySelector(".brand img").getAttribute("src");
+    $("#crew-t").textContent = C.barberos.length > 1 ? "Tus barberos" : "Tu barbero";
+    const q = $("#quienes");
+    if (q) { q.textContent = C.quienes || ""; q.hidden = !C.quienes; }
     list.innerHTML = C.barberos.map((b) => {
       const hoy = worksOn(b, now);
       return `
@@ -165,7 +168,7 @@
             <div class="portrait-in">
               ${b.foto
                 ? `<img src="${esc(b.foto)}" alt="Foto de ${esc(b.nombre)}" loading="lazy">`
-                : `<div class="portrait-empty"><img src="${esc(logo)}" alt=""><b>${esc(b.nombre)}</b><small>Foto próximamente</small></div>`}
+                : `<div class="portrait-empty"><b>${esc(iniciales(b.nombre))}</b></div>`}
             </div>
           </div>
           <span class="portrait-tag${hoy ? "" : " off"}">${hoy ? "Atiende hoy" : "Descansa hoy"}</span>
@@ -193,6 +196,8 @@
 
   function renderBarberPick() {
     const box = $("#barberPick");
+    box.removeAttribute("role"); box.removeAttribute("aria-label");
+    if (state.barber && !barberById(state.barber)) state.barber = null;
     if (C.barberos.length === 1) {
       const b = C.barberos[0];
       state.barber = b.id;
@@ -572,6 +577,11 @@
     $("#map").src = `https://www.google.com/maps?q=${encodeURIComponent(C.mapaQuery)}&z=15&output=embed`;
     $("#mapsLink").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(C.mapaQuery)}`;
     $("#whatsDirect").href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent("Hola, quiero información de El Rey del Bigote.")}`;
+    const R = C.redes || {}, RED = { instagram: ["Instagram", "https://instagram.com/"], facebook: ["Facebook", "https://facebook.com/"], tiktok: ["TikTok", "https://tiktok.com/@"] };
+    const extra = Object.keys(RED).filter((k) => R[k]).map((k) => `<a class="btn btn-line" href="${RED[k][1]}${encodeURIComponent(R[k])}" target="_blank" rel="noopener">${RED[k][0]}</a>`);
+    if (C.correo) extra.push(`<a class="btn btn-line" href="mailto:${esc(C.correo)}">${esc(C.correo)}</a>`);
+    const cont = $("#visitExtra");
+    if (cont) { cont.innerHTML = extra.join(""); cont.hidden = !extra.length; }
     $("#year").textContent = new Date().getFullYear();
   }
 
@@ -650,6 +660,9 @@
     renderPromos();
     renderPrices();
     renderVisit();
+    renderCrew();
+    renderBarberPick();
+    if (C.barberos.length > 1 && !state.barber) { state.date = null; state.time = null; renderDays(); }
     renderWho();
     if (state.who && !C.servicios[state.who]) { state.who = null; state.style = null; } // lo apagaron o lo borraron
     else if (state.who) selectWho(state.who, state.style);
