@@ -966,3 +966,5 @@ body:has(.cart-fab:not([hidden])) .foot { padding-bottom: 88px; }
 /* Quiénes somos y redes */
 .quienes { max-width: 60ch; margin: 14px 0 0; }
 .visit-redes { margin-top: 10px; }
+/* App instalada: al jalar para actualizar no rebota toda la página (el logo de "actualizar" es el que baja). */
+html.instalada, html.instalada body { overscroll-behavior-y: none; }

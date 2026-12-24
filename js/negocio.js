@@ -55,7 +55,8 @@ window.NEGOCIO = (function () {
       whatsapp: C.whatsapp || "", correo: C.correo || "", direccion: C.direccion || "", mapa: C.mapaQuery || "",
       redes: Object.assign({}, C.redes || {}), quienes: C.quienes || "",
       barberos: (C.barberos || []).map((b) => ({ id: b.id, nombre: b.nombre, rol: b.rol || "", foto: b.foto || "", bio: b.bio || "",
-        dias: (b.dias || []).slice(), instagram: b.instagram || "" })),
+        dias: (b.dias || []).slice(), instagram: b.instagram || "", frase: b.frase || "", experiencia: b.experiencia || "",
+        especialidad: b.especialidad || "", favoritos: (b.favoritos || []).slice() })),
     };
   }
   function aplicarPerfil(p) {
@@ -68,6 +69,8 @@ window.NEGOCIO = (function () {
     if (Array.isArray(p.barberos) && p.barberos.length) {
       C.barberos = p.barberos.filter((b) => b && b.id && b.nombre).map((b) => ({
         id: b.id, nombre: b.nombre, rol: b.rol || "", foto: b.foto || "", bio: b.bio || "", instagram: b.instagram || "",
+        frase: b.frase || "", experiencia: b.experiencia || "", especialidad: b.especialidad || "",
+        favoritos: Array.isArray(b.favoritos) ? b.favoritos.filter(Boolean) : [],
         dias: Array.isArray(b.dias) && b.dias.length ? b.dias.map(Number) : [0, 1, 2, 3, 4, 5, 6],
       }));
     }

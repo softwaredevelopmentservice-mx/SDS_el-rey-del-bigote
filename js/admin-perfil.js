@@ -13,7 +13,8 @@
   const ORDEN = [1, 2, 3, 4, 5, 6, 0];
   const FOTO_MAX = 720;
   const RED = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok" };
-  let edit = null, guardando = false, lastFocus = null;
+  let edit = null, guardando = false, lastFocus = null, accesos = [];
+  const esDueno = (b) => /due[ñn]o/i.test(b.rol || "");
 
   const iniciales = (n) => String(n || "").trim().split(/\s+/).slice(0, 2).map((p) => p[0] || "").join("").toUpperCase();
   const avatar = (b, cls = "pf-av") => `<span class="${cls}">${b.foto ? `<img src="${esc(b.foto)}" alt="">` : `<b>${esc(iniciales(b.nombre) || "+")}</b>`}</span>`;
@@ -60,7 +61,7 @@
       <div class="pf-w"><dt>Quiénes somos</dt><dd>${esc(p.quienes) || "<em>Sin texto</em>"}</dd></div>`;
     $("#pfEquipo").innerHTML = p.barberos.map((b, i) => `
       <li><button type="button" class="pf-barbero" data-pf-b="${i}">${avatar(b)}
-        <span class="pf-bt"><b>${esc(b.nombre)}</b><small>${esc(b.rol || "Barbero")} · ${diasTexto(b.dias)}</small></span>
+        <span class="pf-bt"><b>${esc(b.nombre)}${accesos.includes(b.id) ? ` <i class="pf-acceso">Entra al panel</i>` : ""}</b><small>${esc(b.rol || "Barbero")} · ${diasTexto(b.dias)}</small></span>
         <span class="pf-lapiz" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg></span>
       </button></li>`).join("");
   }
@@ -68,7 +69,7 @@
   /* ---------- hoja de edición ---------- */
   function abrir(tipo, i) {
     const p = N.perfilActual();
-    edit = { tipo, i, perfil: p, barbero: tipo === "nuevo" ? { id: "", nombre: "", rol: "Barbero", foto: "", bio: "", dias: [1, 2, 3, 4, 5, 6], instagram: "" } : (tipo === "barbero" ? JSON.parse(JSON.stringify(p.barberos[i])) : null), subiendo: false };
+    edit = { tipo, i, perfil: p, barbero: tipo === "nuevo" ? { id: "", nombre: "", rol: "Barbero", foto: "", bio: "", dias: [1, 2, 3, 4, 5, 6], instagram: "", frase: "", experiencia: "", especialidad: "", favoritos: [] } : (tipo === "barbero" ? JSON.parse(JSON.stringify(p.barberos[i])) : null), subiendo: false };
     lastFocus = document.activeElement;
     $("#pfErr").textContent = "";
     $("#pfBorrar").hidden = !(tipo === "barbero" && p.barberos.length > 1);
@@ -103,12 +104,29 @@
             <div class="pf-dias" role="group" aria-label="Días que trabaja">${ORDEN.map((d) => `<button type="button" class="pf-dia" data-dia="${d}" aria-pressed="${b.dias.includes(d)}">${DIAS[d]}</button>`).join("")}</div>
           </div>
           <label class="set-f wide"><span>Instagram <em>(opcional)</em></span><input type="text" id="pfIg" maxlength="120" placeholder="@usuario" value="${b.instagram ? "@" + esc(b.instagram) : ""}"></label>
-          <label class="set-f wide"><span>Sobre él <em>(opcional)</em></span><textarea id="pfBio" rows="3" maxlength="400" placeholder="Qué cortes hace mejor, cuántos años lleva">${esc(b.bio)}</textarea></label>
-        </div>`;
+          <label class="set-f wide"><span>Sobre él <em>(opcional)</em></span><textarea id="pfBio" rows="3" maxlength="400" placeholder="Cómo empezó, qué lo hace distinto">${esc(b.bio)}</textarea></label>
+          <label class="set-f wide"><span>Frase <em>(opcional)</em></span><input type="text" id="pfFrase" maxlength="80" placeholder="Ej. Aquí sales como rey" value="${esc(b.frase)}"></label>
+          <label class="set-f"><span>Experiencia <em>(opcional)</em></span><input type="text" id="pfExp" maxlength="40" placeholder="Ej. 8 años" value="${esc(b.experiencia)}"></label>
+          <label class="set-f"><span>Especialidad <em>(opcional)</em></span><input type="text" id="pfEsp" maxlength="60" placeholder="Ej. Degradados" value="${esc(b.especialidad)}"></label>
+          <label class="set-f wide"><span>Lo que más hace <em>(separa con comas, hasta 6)</em></span><input type="text" id="pfFav" maxlength="200" placeholder="Degradado bajo, Barba con navaja" value="${esc((b.favoritos || []).join(", "))}"></label>
+        </div>
+        ${tipo === "barbero" && !esDueno(b) ? `
+        <div class="pf-panel">
+          <h3>Acceso al panel</h3>
+          <p class="set-note">${accesos.includes(b.id) ? `${esc(b.nombre)} ya entra al panel con su PIN y solo ve sus citas.` : `Dale un PIN a ${esc(b.nombre)} para que entre al panel desde su celular. Solo verá sus citas, sin tienda, clientes ni precios.`}</p>
+          <div class="pf-pin">
+            <input type="tel" id="pfPin" inputmode="numeric" maxlength="8" placeholder="PIN de 4 a 8 dígitos" autocomplete="off">
+            <button type="button" class="btn btn-line btn-sm" id="pfPinDar">${accesos.includes(b.id) ? "Cambiar PIN" : "Dar acceso"}</button>
+            ${accesos.includes(b.id) ? `<button type="button" class="btn btn-line btn-sm pe-delete" id="pfPinQuitar">Quitar acceso</button>` : ""}
+          </div>
+          <p class="sync" id="pfPinMsg" aria-live="polite"></p>
+        </div>` : ""}`;
       pintarFoto();
       $("#pfFotoBtn").addEventListener("click", () => $("#pfFoto").click());
       $("#pfFoto").addEventListener("change", (e) => subirFoto(e.target.files[0]));
       $("#pfFotoQuitar").addEventListener("click", () => { edit.barbero.foto = ""; pintarFoto(); });
+      if ($("#pfPinDar")) $("#pfPinDar").addEventListener("click", () => darAcceso($("#pfPin").value.replace(/\D/g, "")));
+      if ($("#pfPinQuitar")) $("#pfPinQuitar").addEventListener("click", () => darAcceso(""));
       $$(".pf-dia", hoja).forEach((x) => x.addEventListener("click", () => x.setAttribute("aria-pressed", String(x.getAttribute("aria-pressed") !== "true"))));
     }
     hoja.hidden = false;
@@ -198,6 +216,10 @@
     if (!b.dias.length) return "Marca al menos un día que trabaje.";
     b.instagram = usuario($("#pfIg").value);
     b.bio = $("#pfBio").value.trim();
+    b.frase = $("#pfFrase").value.trim();
+    b.experiencia = $("#pfExp").value.trim();
+    b.especialidad = $("#pfEsp").value.trim();
+    b.favoritos = $("#pfFav").value.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 6);
     if (edit.tipo === "nuevo") p.barberos.push(b); else p.barberos[edit.i] = b;
     return "";
   }
@@ -245,6 +267,27 @@
     } finally { btn.disabled = false; }
   }
 
+  /* ---------- acceso de cada barbero al panel ---------- */
+  async function cargarAccesos() {
+    if (A.DEMO || A.esBarbero()) return;
+    const r = await A.api("accesos").catch(() => null);
+    if (r && r.ok) { accesos = r.accesos || []; pintar(); }
+  }
+  async function darAcceso(pin) {
+    if (!edit || edit.tipo !== "barbero") return;
+    const msg = $("#pfPinMsg"), b = edit.barbero;
+    if (pin && !/^\d{4,8}$/.test(pin)) { msg.textContent = "El PIN va de 4 a 8 números."; return; }
+    msg.textContent = pin ? "Guardando…" : "Quitando…";
+    const r = await A.api("accesoBarbero", { barbero: b.id, pin }).catch(() => ({ ok: false }));
+    if (!r.ok) { msg.textContent = r.error === "no-existe" ? "Primero guarda al barbero." : A.errText(r.error); return; }
+    accesos = r.accesos || [];
+    pintar();
+    const i = edit.i;
+    cerrar();
+    A.toast(pin ? `Listo. ${b.nombre} entra al panel con ese PIN.` : `${b.nombre} ya no puede entrar al panel.`);
+    if (pin) abrir("barbero", i);
+  }
+
   caja.addEventListener("click", (e) => {
     const t = e.target.closest("[data-pf], [data-pf-b]");
     if (!t) return;
@@ -257,6 +300,6 @@
   $("#pfBorrar").addEventListener("click", borrar);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
 
-  new MutationObserver(() => { if (!sec.hidden) pintar(); }).observe(sec, { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(() => { if (!sec.hidden) { pintar(); cargarAccesos(); } }).observe(sec, { attributes: true, attributeFilter: ["hidden"] });
   pintar();
 })();

@@ -11,6 +11,7 @@
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (!habiaVersion || recargando) return; // la primera instalación no necesita recargar
       recargando = true;
+      window.scrollTo(0, 0);
       location.reload();
     });
     window.addEventListener("load", () => {
@@ -64,9 +65,12 @@
         const reg = await navigator.serviceWorker.getRegistration();
         if (reg) await Promise.race([reg.update(), new Promise((r) => setTimeout(r, 2500))]);
       } catch (err) { /* sin internet: igual recarga */ }
+      window.scrollTo(0, 0);
       location.reload();
     });
   }
+  // Al jalar para actualizar (o recargar) se vuelve a abrir hasta arriba, no donde estaba.
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) { /* */ }
   jalarParaActualizar();
 
   window.PWA = { instalada, instalar: SI.instalar, esSafari: SI.esSafari };

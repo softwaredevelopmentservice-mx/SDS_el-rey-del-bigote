@@ -16,10 +16,11 @@
   const DEMO_CFG = "rdb-admin-demo-config";
   // El navegador guarda un token de sesión (30 días), nunca el PIN.
   const SESSION_KEY = "rdb-admin-sesion";
+  const BARBERO_KEY = SESSION_KEY + "-barbero"; // "" = el dueño; si no, el barbero que entró con su PIN
   const PIN_VIEJO_KEY = "rdb-admin-pin"; // versiones anteriores guardaban el PIN aquí: se borra al cargar
   const VER_DIAS = 8;
 
-  const state = { token: "", citas: [], dia: null, showCancel: false, sheet: null, loading: false };
+  const state = { token: "", barbero: "", citas: [], dia: null, showCancel: false, sheet: null, loading: false };
 
   /* ---------- utilidades ---------- */
   const loading = (txt) => `<div class="loader" role="status"><span class="loader-pole" aria-hidden="true"><img src="assets/logo.svg" alt=""></span><span>${txt}</span></div>`;
@@ -144,6 +145,8 @@
     datos: "Faltan datos para hacer el cambio.",
     agotado: "Ya no alcanzan las piezas para eso.",
     grande: "La foto pesa demasiado. Prueba con otra.",
+    permiso: "Eso solo lo puede hacer el dueño.",
+    "pin-usado": "Ese PIN ya lo usa alguien más. Elige otro.",
     motivo: "Escribe el motivo para el cliente.",
     estado: "Esa solicitud ya se respondió. Actualiza la lista.",
   };
@@ -158,7 +161,9 @@
       const r = await api("login", { pin, token: "" });
       if (!r.ok || !r.token) throw new Error(r.error || "pin");
       state.token = r.token;
+      state.barbero = r.barbero || "";
       store.set(SESSION_KEY, r.token);
+      if (state.barbero) store.set(BARBERO_KEY, state.barbero); else store.del(BARBERO_KEY);
       store.set(SESSION_KEY + "-hasta", String(Date.now() + 30 * 864e5)); // dura 30 días (igual que en el servidor)
       document.documentElement.classList.add("con-sesion");
       showApp();
@@ -177,11 +182,16 @@
 
   function showApp() {
     $("#login").hidden = true;
+    document.documentElement.classList.toggle("modo-barbero", !!state.barbero);
+    if (state.barbero && /^#(tienda|negocio|clientes)$/.test(location.hash)) history.replaceState(null, "", "#citas");
     $("#app").hidden = false;
     $("#tabbar").hidden = false;
     marcarTab(["board", "settings", "shop", "clientes"].find((v) => $("#" + v) && !$("#" + v).hidden) || "board");
-    const b = C.barberos[0];
-    $("#hello").textContent = `Hola, ${b ? b.nombre : "barbero"}`;
+    const saludo = () => {
+      const b = state.barbero ? C.barberos.find((x) => x.id === state.barbero) : C.barberos[0];
+      $("#hello").textContent = `Hola, ${b ? firstName(b.nombre) : "barbero"}`;
+    };
+    saludo();
     const hoy = dayLong(iso(today()));
     $("#today").textContent = hoy.charAt(0).toUpperCase() + hoy.slice(1);
     // cuándo se cierra la sesión sola (las sesiones de antes de este cambio no traen la fecha)
@@ -191,8 +201,8 @@
       : "Tu sesión dura 30 días desde que pusiste tu PIN. Luego te lo vuelve a pedir.";
     if (!state.dia) state.dia = iso(today());
     load();
-    cargarConfig().then((cambio) => { if (cambio && !$("#board").hidden) render(); });
-    if (window.ADMIN_TIENDA) window.ADMIN_TIENDA.alEntrar();
+    cargarConfig().then((cambio) => { saludo(); if (cambio && !$("#board").hidden) render(); });
+    if (window.ADMIN_TIENDA && !state.barbero) window.ADMIN_TIENDA.alEntrar();
     // al recargar en #tienda o #clientes: esperar a que carguen todos los scripts del panel
     if (location.hash && location.hash !== "#citas") {
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rutaPanel, { once: true });
@@ -204,6 +214,7 @@
       siga viva. Si ya no vale, sale el aviso de sesión cerrada. Sin internet se queda adentro. */
   function reanudar(token) {
     state.token = token;
+    state.barbero = store.get(BARBERO_KEY) || "";
     showApp();
   }
 
@@ -212,7 +223,7 @@
     if (document.querySelector(".sesion-cerrada")) return;
     const venc = +store.get(SESSION_KEY + "-hasta");
     state.token = "";
-    store.del(SESSION_KEY); store.del(SESSION_KEY + "-hasta");
+    store.del(SESSION_KEY); store.del(SESSION_KEY + "-hasta"); store.del(BARBERO_KEY);
     document.documentElement.classList.remove("con-sesion");
     const d = document.createElement("div");
     d.className = "sheet sesion-cerrada";
@@ -237,8 +248,9 @@
   function logout() {
     document.documentElement.classList.remove("con-sesion");
     if (state.token && !DEMO) api("logout").catch(() => {}); // cierra la sesión también en el servidor
-    store.del(SESSION_KEY);
-    state.token = ""; state.citas = [];
+    store.del(SESSION_KEY); store.del(BARBERO_KEY);
+    state.token = ""; state.citas = []; state.barbero = "";
+    document.documentElement.classList.remove("modo-barbero");
     store.del(SESSION_KEY + "-hasta");
     if (window.ADMIN_TIENDA) window.ADMIN_TIENDA.alSalir();
     $("#app").hidden = true;
@@ -661,6 +673,7 @@
   function rutaPanel() {
     if ($("#app").hidden) return;
     const h = location.hash.slice(1);
+    if (state.barbero && h !== "citas" && h) { history.replaceState(null, "", "#citas"); if ($("#board").hidden) closeSettings(); return; }
     if (h === "negocio") { if ($("#settings").hidden) openSettings(); }
     else if (h === "tienda") { if ($("#shop").hidden && window.ADMIN_TIENDA) window.ADMIN_TIENDA.abrir(); }
     else if (h === "clientes") { if ($("#clientes").hidden) vista("clientes"); }
@@ -1077,7 +1090,7 @@
   }
 
   /* ---------- lo que comparte con el panel de la tienda (js/admin-tienda.js) ---------- */
-  window.ADMIN = { api, toast, errText, loading, esc, money, waLink, firstName, vista, DEMO,
+  window.ADMIN = { api, toast, errText, loading, esc, money, waLink, firstName, vista, DEMO, esBarbero: () => !!state.barbero,
     barbero: () => barberName((C.barberos[0] || {}).id), volver: closeSettings };
 
   /* ---------- inicio ---------- */

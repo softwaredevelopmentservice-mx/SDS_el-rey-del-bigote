@@ -595,3 +595,13 @@
 .pf-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .pf-dia { min-height: 42px; border-radius: 10px; background: var(--ink-2); border: 1.5px solid var(--line); color: var(--mute); font-weight: 700; font-size: .8125rem; cursor: pointer; }
 .pf-dia[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+/* Barbero con su propio PIN: solo ve Citas (sin Tienda, Clientes ni Negocio). */
+.modo-barbero #tabbar, .modo-barbero #toShop, .modo-barbero #toClientes, .modo-barbero #toSettings { display: none !important; }
+.modo-barbero .admin .app { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.modo-barbero .admin-tag { font-size: 0; }
+.modo-barbero .admin-tag::after { content: "Barbero"; font-size: .8125rem; }
+.pf-acceso { font-style: normal; font-size: .7rem; font-weight: 700; padding: 2px 8px; margin-left: 6px; border-radius: 999px; background: rgba(69,194,122,.15); color: #6fdc9b; vertical-align: 2px; }
+.pf-panel { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.pf-panel h3 { margin: 0 0 4px; font-size: 1rem; }
+.pf-pin { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.pf-pin input { flex: 1 1 160px; min-height: 42px; padding: 0 12px; border-radius: var(--r); background: var(--ink-2); border: 1.5px solid var(--line); color: var(--white); font-size: 1rem; letter-spacing: .15em; }
