@@ -163,19 +163,19 @@
       const hoy = worksOn(b, now);
       return `
       <article class="barber">
-        <div class="portrait-box" data-reveal>
+        <div class="barber-head" data-reveal>
           <div class="portrait">
-            <div class="portrait-in">
-              ${b.foto
-                ? `<img src="${esc(b.foto)}" alt="Foto de ${esc(b.nombre)}" loading="lazy">`
-                : `<div class="portrait-empty"><b>${esc(iniciales(b.nombre))}</b></div>`}
-            </div>
+            ${b.foto
+              ? `<img src="${esc(b.foto)}" alt="Foto de ${esc(b.nombre)}" loading="lazy">`
+              : `<div class="portrait-empty"><b>${esc(iniciales(b.nombre))}</b></div>`}
           </div>
-          <span class="portrait-tag${hoy ? "" : " off"}">${hoy ? "Atiende hoy" : "Descansa hoy"}</span>
+          <div class="barber-id">
+            <h3 class="barber-name">${esc(b.nombre)}</h3>
+            <p class="barber-role">${esc(b.rol)}</p>
+            <span class="portrait-tag${hoy ? "" : " off"}">${hoy ? "Atiende hoy" : "Descansa hoy"}</span>
+          </div>
         </div>
         <div class="barber-info" data-reveal style="--i:1">
-          <h3 class="barber-name">${esc(b.nombre)}</h3>
-          <p class="barber-role">${esc(b.rol)}</p>
           ${b.frase ? `<p class="barber-quote">“${esc(b.frase)}”</p>` : ""}
           ${b.bio ? `<p class="barber-bio">${esc(b.bio)}</p>` : ""}
           ${b.favoritos && b.favoritos.length ? `<ul class="barber-tags" aria-label="Lo que más hace">${b.favoritos.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
