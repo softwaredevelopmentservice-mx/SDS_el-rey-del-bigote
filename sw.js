@@ -4,11 +4,11 @@
    - La API (otro dominio) nunca se guarda: citas, pedidos y piezas siempre van en vivo.
    Al cambiar archivos del sitio, sube VERSION aquí y el ?v= de index.html y admin.html (los dos el mismo):
    así la página nueva nunca se mezcla con CSS/JS viejo guardado en el celular. */
-const VERSION = "rdb-2026-12-23b";
+const VERSION = "rdb-2026-12-23c";
 const BASE = [
   "./", "index.html", "admin.html", "css/styles.css", "css/admin.css",
   "js/config.js", "js/negocio.js", "js/promo-iconos.js", "js/tienda.js", "js/app.js", "js/tienda-ui.js", "js/pantallas.js", "js/pwa.js", "js/privacidad.js", "js/sds-instalar.js", "css/sds-instalar.css", "js/avisos.js", "js/cuenta.js", "js/splash.js",
-  "js/admin.js", "js/admin-tienda.js", "js/admin-clientes.js", "js/admin-bandeja.js", "js/admin-uso.js", "assets/logo.svg", "assets/icono.svg", "assets/app-192.png", "assets/panel-192.png", "assets/badge-96.png", "assets/productos-pomada-recorte.webp", "assets/productos-fussion-blue-recorte.webp",
+  "js/admin.js", "js/admin-tienda.js", "js/admin-clientes.js", "js/admin-bandeja.js", "js/admin-uso.js", "js/admin-ventas.js", "assets/logo.svg", "assets/icono.svg", "assets/app-192.png", "assets/panel-192.png", "assets/badge-96.png", "assets/productos-pomada-recorte.webp", "assets/productos-fussion-blue-recorte.webp",
 ];
 
 self.addEventListener("install", (e) => {

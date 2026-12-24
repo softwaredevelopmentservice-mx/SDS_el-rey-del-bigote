@@ -551,3 +551,14 @@
 .uso-barra { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--ink-3); }
 .uso-barra .p-ios { background: #d9d9de; } .uso-barra .p-android { background: var(--gold); } .uso-barra .p-otro { background: #4a4f5c; }
 @media (max-width: 420px) { .uso-kpis b { font-size: 1.6rem; } .uso-kpis > div { padding: 10px; } }
+/* Panel → Clientes → Lo que más se vende */
+.ventas-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ventas-lista li { display: flex; align-items: center; gap: 12px; }
+.v-pos { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ink-3); border: 1px solid var(--line); font-size: .78rem; font-weight: 700; color: var(--mute); }
+.ventas-lista li:first-child .v-pos { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+.v-info { flex: 1; min-width: 0; }
+.v-top { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; }
+.v-top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-top span { flex: none; color: var(--mute); font-size: .8rem; }
+.v-barra { height: 8px; margin-top: 6px; border-radius: 999px; background: var(--ink-3); overflow: hidden; }
+.v-barra i { display: block; height: 100%; border-radius: inherit; background: var(--gold); }
