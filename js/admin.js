@@ -178,7 +178,7 @@
     $("#login").hidden = true;
     $("#app").hidden = false;
     $("#tabbar").hidden = false;
-    marcarTab(["board", "settings", "shop"].find((v) => $("#" + v) && !$("#" + v).hidden) || "board");
+    marcarTab(["board", "settings", "shop", "clientes"].find((v) => $("#" + v) && !$("#" + v).hidden) || "board");
     const b = C.barberos[0];
     $("#hello").textContent = `Hola, ${b ? b.nombre : "barbero"}`;
     const hoy = dayLong(iso(today()));
@@ -635,7 +635,7 @@
     const t = document.startViewTransition(fn);
     [t.ready, t.finished, t.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
   }
-  const ANCLA = { board: "citas", settings: "negocio", shop: "tienda" };
+  const ANCLA = { board: "citas", settings: "negocio", shop: "tienda", clientes: "clientes" };
   /** Marca en la barra de abajo la vista que se ve (también al abrir el panel, que entra en Citas). */
   function marcarTab(id) {
     $$("#tabbar a").forEach((a) => { if (a.dataset.tab === ANCLA[id]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
@@ -643,7 +643,7 @@
   function vista(id) {
     const cambia = $("#" + id).hidden;
     const aplicar = () => {
-      ["board", "settings", "shop"].forEach((v) => { const el = $("#" + v); if (el) el.hidden = v !== id; });
+      ["board", "settings", "shop", "clientes"].forEach((v) => { const el = $("#" + v); if (el) el.hidden = v !== id; });
       marcarTab(id);
       window.scrollTo(0, 0);
     };
@@ -658,6 +658,7 @@
     const h = location.hash.slice(1);
     if (h === "negocio") { if ($("#settings").hidden) openSettings(); }
     else if (h === "tienda") { if ($("#shop").hidden && window.ADMIN_TIENDA) window.ADMIN_TIENDA.abrir(); }
+    else if (h === "clientes") { if ($("#clientes").hidden) vista("clientes"); }
     else if ($("#board").hidden) closeSettings();
   }
 
@@ -1022,6 +1023,7 @@
     $("#logout").addEventListener("click", logout);
     $("#refresh").addEventListener("click", () => load(true));
     $("#toSettings").addEventListener("click", openSettings);
+    $("#toClientes").addEventListener("click", () => vista("clientes"));
     $("#backToBoard").addEventListener("click", closeSettings);
     $("#setSave").addEventListener("click", guardarSettings);
     $("#showCancel").addEventListener("change", (e) => { state.showCancel = e.target.checked; render(); });

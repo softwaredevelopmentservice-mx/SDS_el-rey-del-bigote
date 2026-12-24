@@ -95,7 +95,8 @@
   }
 
   document.querySelectorAll('[name="usoDias"]').forEach((r) => r.addEventListener("change", () => { dias = Number(r.value); cargar(); }));
-  // se carga al abrir "Tu negocio"
-  new MutationObserver(() => { if (!$("#settings").hidden) cargar(); }).observe($("#settings"), { attributes: true, attributeFilter: ["hidden"] });
-  if (!$("#settings").hidden) cargar();
+  // se carga al abrir la pestaña "Clientes"
+  const vista = $("#clientes");
+  new MutationObserver(() => { if (!vista.hidden) cargar(); }).observe(vista, { attributes: true, attributeFilter: ["hidden"] });
+  if (!vista.hidden) cargar();
 })();

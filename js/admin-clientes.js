@@ -343,4 +343,7 @@
   });
 
   new MutationObserver(() => { if (!sec.hidden) { pintarAvisos(); pintarClientes(); pintarAuto(); } }).observe(sec, { attributes: true, attributeFilter: ["hidden"] });
+  // la lista de clientes vive en su propia pestaña ("Clientes")
+  const vistaCli = $("#clientes");
+  if (vistaCli) new MutationObserver(() => { if (!vistaCli.hidden) pintarClientes(); }).observe(vistaCli, { attributes: true, attributeFilter: ["hidden"] });
 })();

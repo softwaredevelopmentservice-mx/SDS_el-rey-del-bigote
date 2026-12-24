@@ -231,11 +231,11 @@
 @media (max-width: 520px) { .sheet-foot .pe-delete { flex-basis: 100%; order: 3; } .foto-prev { width: 96px; height: 96px; } }
 
 /* ---------- Panel como app (celular o instalado) ---------- */
-.tabbar-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tabbar-panel { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .login-instalar { width: min(420px, calc(100% - 32px)); margin: 0 auto 18px; }
 @media (max-width: 760px) {
   .tabbar-panel:not([hidden]) { display: grid; }
-  .admin #toShop, .admin #toSettings, .admin #shopBack, .admin #backToBoard { display: none; }
+  .admin #toShop, .admin #toSettings, .admin #toClientes, .admin #shopBack, .admin #backToBoard { display: none; }
   .admin .app { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   .admin .set-foot { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
 }
